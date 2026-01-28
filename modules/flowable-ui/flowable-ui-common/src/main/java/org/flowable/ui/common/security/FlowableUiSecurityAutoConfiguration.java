@@ -18,7 +18,6 @@ import java.util.regex.Pattern;
 
 import org.flowable.idm.api.IdmIdentityService;
 import org.flowable.spring.boot.FlowableSecurityAutoConfiguration;
-import org.flowable.spring.boot.idm.IdmEngineServicesAutoConfiguration;
 import org.flowable.ui.common.properties.FlowableCommonAppProperties;
 import org.flowable.ui.common.rest.idm.CurrentUserProvider;
 import org.flowable.ui.common.rest.idm.OAuth2CurrentUserProvider;
@@ -39,13 +38,14 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingClas
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.security.oauth2.client.servlet.OAuth2ClientAutoConfiguration;
 import org.springframework.boot.context.properties.PropertyMapper;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
-import org.springframework.security.config.annotation.web.configurers.ExpressionUrlAuthorizationConfigurer;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.config.annotation.web.configurers.LogoutConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -56,17 +56,23 @@ import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInit
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.RememberMeServices;
 import org.springframework.security.web.authentication.rememberme.AbstractRememberMeServices;
 import org.springframework.security.web.context.NullSecurityContextRepository;
 import org.springframework.security.web.header.writers.XXssProtectionHeaderWriter;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 /**
  * @author Filip Hrisafov
  */
 @Configuration(proxyBeanMethods = false)
-@AutoConfigureAfter({
-        IdmEngineServicesAutoConfiguration.class,
+@AutoConfigureAfter(name = {
+        "org.flowable.spring.boot.idm.IdmEngineServicesAutoConfiguration",
+        "org.flowable.ui.idm.conf.ApplicationConfiguration",
+        "org.flowable.ui.task.conf.ApplicationConfiguration",
+        "org.flowable.ui.modeler.conf.ApplicationConfiguration",
+        "org.flowable.ui.admin.conf.ApplicationConfiguration"
 })
 @AutoConfigureBefore({
         FlowableSecurityAutoConfiguration.class,
@@ -74,18 +80,19 @@ import org.springframework.security.web.header.writers.XXssProtectionHeaderWrite
 })
 public class FlowableUiSecurityAutoConfiguration {
 
-    private static final Customizer<ExpressionUrlAuthorizationConfigurer<HttpSecurity>.ExpressionInterceptUrlRegistry> DEFAULT_AUTHORIZE_REQUESTS = requests -> {
-        requests.antMatchers("/app/rest/account").authenticated()
-                .antMatchers("/app/rest/runtime/app-definitions").authenticated()
-                .antMatchers("/idm-app/rest/authenticate").authenticated()
-                .antMatchers("/idm-app/rest/account").authenticated()
-                .antMatchers("/app/rest/**", "/workflow/").hasAuthority(DefaultPrivileges.ACCESS_TASK)
-                .antMatchers("/admin-app/**", "/admin/").hasAuthority(DefaultPrivileges.ACCESS_ADMIN)
-                .antMatchers("/idm-app/**").hasAuthority(DefaultPrivileges.ACCESS_IDM)
-                .antMatchers("/modeler-app/**", "/modeler/").hasAuthority(DefaultPrivileges.ACCESS_MODELER)
-                .antMatchers("/").authenticated()
-                .antMatchers("/app/authentication").permitAll()
-                .antMatchers("/idm").permitAll();
+    private static final Customizer<AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry> DEFAULT_AUTHORIZE_REQUESTS = requests -> {
+        requests.requestMatchers(new AntPathRequestMatcher("/app/rest/account")).authenticated()
+                .requestMatchers(new AntPathRequestMatcher("/app/rest/runtime/app-definitions")).authenticated()
+                .requestMatchers(new AntPathRequestMatcher("/idm-app/rest/authenticate")).authenticated()
+                .requestMatchers(new AntPathRequestMatcher("/idm-app/rest/account")).authenticated()
+                .requestMatchers(new AntPathRequestMatcher("/app/rest/**"), new AntPathRequestMatcher("/workflow/")).hasAuthority(DefaultPrivileges.ACCESS_TASK)
+                .requestMatchers(new AntPathRequestMatcher("/admin-app/**"), new AntPathRequestMatcher("/admin/")).hasAuthority(DefaultPrivileges.ACCESS_ADMIN)
+                .requestMatchers(new AntPathRequestMatcher("/idm-app/**")).hasAuthority(DefaultPrivileges.ACCESS_IDM)
+                .requestMatchers(new AntPathRequestMatcher("/modeler-app/**"), new AntPathRequestMatcher("/modeler/")).hasAuthority(DefaultPrivileges.ACCESS_MODELER)
+                .requestMatchers(new AntPathRequestMatcher("/")).authenticated()
+                .requestMatchers(new AntPathRequestMatcher("/app/authentication")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/idm")).permitAll()
+                .anyRequest().denyAll();
     };
 
     private static final Customizer<LogoutConfigurer<HttpSecurity>> DEFAULT_LOGOUT = logout -> {
@@ -93,8 +100,7 @@ public class FlowableUiSecurityAutoConfiguration {
     };
 
     private static final Customizer<HeadersConfigurer<HttpSecurity>> DEFAULT_HEADERS = headers -> {
-        headers.frameOptions()
-                .sameOrigin()
+        headers.frameOptions(frame -> frame.sameOrigin())
                 .addHeaderWriter(new XXssProtectionHeaderWriter());
     };
 
@@ -158,7 +164,7 @@ public class FlowableUiSecurityAutoConfiguration {
     @Configuration(proxyBeanMethods = false)
     @Order(SecurityConstants.FORM_LOGIN_SECURITY_ORDER)
     @ConditionalOnProperty(prefix = "flowable.common.app.security", name = "type", havingValue = "idm", matchIfMissing = true)
-    public static class FormLoginWebSecurityConfigurerAdapter extends WebSecurityConfigurerAdapter {
+    public static class FormLoginWebSecurityConfiguration {
 
         @Autowired
         protected ObjectProvider<RememberMeServices> rememberMeServicesObjectProvider;
@@ -166,77 +172,81 @@ public class FlowableUiSecurityAutoConfiguration {
         @Autowired
         protected FlowableCommonAppProperties commonAppProperties;
 
-        @Override
-        protected void configure(HttpSecurity http) throws Exception {
+        @Bean
+        @Order(SecurityConstants.FORM_LOGIN_SECURITY_ORDER)
+        public SecurityFilterChain formLoginSecurityFilterChain(HttpSecurity http) throws Exception {
             RememberMeServices rememberMeServices = rememberMeServicesObjectProvider.getIfAvailable();
             String key = null;
             if (rememberMeServices instanceof AbstractRememberMeServices) {
                 key = ((AbstractRememberMeServices) rememberMeServices).getKey();
             }
             if (rememberMeServices != null) {
-                http.rememberMe()
-                        .key(key)
-                        .rememberMeServices(rememberMeServices);
+                String finalKey = key;
+                http.rememberMe(rememberMe -> {
+                    if (finalKey != null) {
+                        rememberMe.key(finalKey);
+                    }
+                    rememberMe.rememberMeServices(rememberMeServices);
+                });
             }
             http
-                    .exceptionHandling()
-                    .and()
-                    .sessionManagement()
-                    .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                    .and()
+                    .exceptionHandling(exception -> {})
+                    .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                     .logout(logout -> {
                         DEFAULT_LOGOUT.customize(logout);
                         logout.logoutSuccessUrl("/");
                         logout.addLogoutHandler(new ClearFlowableCookieLogoutHandler());
                     })
-                    .csrf()
-                    .disable() // Disabled, cause enabling it will cause sessions
+                    .csrf(AbstractHttpConfigurer::disable)
                     .headers(DEFAULT_HEADERS)
                     // Never persist the security context
-                    .securityContext().securityContextRepository(new NullSecurityContextRepository())
-                    .and()
-                    .authorizeRequests(DEFAULT_AUTHORIZE_REQUESTS)
+                    .securityContext(securityContext -> securityContext.securityContextRepository(new NullSecurityContextRepository()))
+                    .authorizeHttpRequests(DEFAULT_AUTHORIZE_REQUESTS)
             ;
 
-            http.formLogin().disable();
-            http.apply(new FlowableUiCustomFormLoginConfigurer<>());
+            http.formLogin(AbstractHttpConfigurer::disable);
+            http.with(new FlowableUiCustomFormLoginConfigurer<>(), customizer -> {});
+            return http.build();
         }
     }
 
     @Configuration(proxyBeanMethods = false)
     @Order(SecurityConstants.FORM_LOGIN_SECURITY_ORDER)
     @ConditionalOnProperty(prefix = "flowable.common.app.security", name = "type", havingValue = "oauth2")
-    public static class OAuthWebSecurityConfigurerAdapter extends WebSecurityConfigurerAdapter {
+    public static class OAuthWebSecurityConfiguration {
 
         private static final Pattern PASSWORD_ALGORITHM_PATTERN = Pattern.compile("^\\{.+}.*$");
 
         protected final FlowableCommonAppProperties commonAppProperties;
         protected final ObjectProvider<PasswordEncoder> passwordEncoder;
+        protected final ApplicationContext applicationContext;
 
-        public OAuthWebSecurityConfigurerAdapter(FlowableCommonAppProperties commonAppProperties,
-                ObjectProvider<PasswordEncoder> passwordEncoder) {
+        public OAuthWebSecurityConfiguration(FlowableCommonAppProperties commonAppProperties,
+                ObjectProvider<PasswordEncoder> passwordEncoder, ApplicationContext applicationContext) {
             this.commonAppProperties = commonAppProperties;
             this.passwordEncoder = passwordEncoder;
+            this.applicationContext = applicationContext;
         }
 
-        @Override
-        protected void configure(HttpSecurity http) throws Exception {
+        @Bean
+        @Order(SecurityConstants.FORM_LOGIN_SECURITY_ORDER)
+        public SecurityFilterChain oauth2SecurityFilterChain(HttpSecurity http) throws Exception {
             // Do not disable session, otherwise OAuth does not work
             http
                     .logout(logout -> {
                         DEFAULT_LOGOUT.customize(logout);
                         OidcClientInitiatedLogoutSuccessHandler logoutSuccessHandler = new OidcClientInitiatedLogoutSuccessHandler(
-                                getApplicationContext().getBean(ClientRegistrationRepository.class));
+                                applicationContext.getBean(ClientRegistrationRepository.class));
                         logoutSuccessHandler.setPostLogoutRedirectUri("{baseUrl}");
                         logout.logoutSuccessHandler(logoutSuccessHandler);
                     })
-                    .csrf()
-                    .disable() // Disabled, cause enabling it will cause sessions
+                    .csrf(AbstractHttpConfigurer::disable)
                     .headers(DEFAULT_HEADERS)
-                    .authorizeRequests(DEFAULT_AUTHORIZE_REQUESTS);
+                    .authorizeHttpRequests(DEFAULT_AUTHORIZE_REQUESTS);
 
-            http.oauth2Login();
-            http.oauth2Client();
+            http.oauth2Login(oauth2Login -> {});
+            http.oauth2Client(oauth2Client -> {});
+            return http.build();
         }
 
         @Bean
@@ -319,31 +329,31 @@ public class FlowableUiSecurityAutoConfiguration {
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(EndpointRequest.class)
     @Order(SecurityConstants.ACTUATOR_SECURITY_ORDER)
-    public static class ActuatorWebSecurityConfigurationAdapter extends WebSecurityConfigurerAdapter {
+    public static class ActuatorWebSecurityConfiguration {
 
         protected final ApiHttpSecurityCustomizer apiHttpSecurityCustomizer;
 
-        public ActuatorWebSecurityConfigurationAdapter(ApiHttpSecurityCustomizer apiHttpSecurityCustomizer) {
+        public ActuatorWebSecurityConfiguration(ApiHttpSecurityCustomizer apiHttpSecurityCustomizer) {
             this.apiHttpSecurityCustomizer = apiHttpSecurityCustomizer;
         }
 
-        @Override
-        protected void configure(HttpSecurity http) throws Exception {
+        @Bean
+        @Order(SecurityConstants.ACTUATOR_SECURITY_ORDER)
+        public SecurityFilterChain actuatorSecurityFilterChain(HttpSecurity http) throws Exception {
 
             http
-                    .sessionManagement()
-                    .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                    .and()
-                    .csrf()
-                    .disable();
+                    .securityMatcher(new ActuatorRequestMatcher())
+                    .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                    .csrf(AbstractHttpConfigurer::disable);
 
+            // Use explicit authorization rules instead of EndpointRequest which may not work correctly in Spring Boot 3.4
             http
-                    .requestMatcher(new ActuatorRequestMatcher())
-                    .authorizeRequests()
-                    .requestMatchers(EndpointRequest.to(InfoEndpoint.class, HealthEndpoint.class)).authenticated()
-                    .requestMatchers(EndpointRequest.toAnyEndpoint()).hasAnyAuthority(DefaultPrivileges.ACCESS_ADMIN);
+                    .authorizeHttpRequests(auth -> auth
+                            .requestMatchers(new AntPathRequestMatcher("/actuator/info"), new AntPathRequestMatcher("/actuator/health"), new AntPathRequestMatcher("/actuator/health/**")).authenticated()
+                            .requestMatchers(new AntPathRequestMatcher("/actuator"), new AntPathRequestMatcher("/actuator/**")).hasAnyAuthority(DefaultPrivileges.ACCESS_ADMIN));
 
             apiHttpSecurityCustomizer.customize(http);
+            return http.build();
         }
     }
 

@@ -15,10 +15,10 @@ package org.flowable.content.engine.configurator.test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
-import javax.mail.internet.MimeMultipart;
+import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeMultipart;
 
 import org.flowable.common.engine.impl.interceptor.EngineConfigurationConstants;
 import org.flowable.content.api.ContentService;
@@ -29,8 +29,9 @@ import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;
-import org.subethamail.wiser.Wiser;
-import org.subethamail.wiser.WiserMessage;
+
+import com.icegreen.greenmail.util.GreenMail;
+import com.icegreen.greenmail.util.ServerSetup;
 
 /**
  * @author Joram Barrez
@@ -41,7 +42,7 @@ public class ContentEngineConfiguratorTest {
     protected static ContentEngineConfiguration contentEngineConfiguration;
     protected static ContentService contentService;
 
-    protected static Wiser wiser;
+    protected static GreenMail greenMail;
 
     @BeforeClass
     public static void setup() throws Exception{
@@ -54,20 +55,23 @@ public class ContentEngineConfiguratorTest {
             contentService = contentEngineConfiguration.getContentService();
         }
 
-        wiser = new Wiser();
-        wiser.setPort(5025);
-        try {
-            wiser.start();
-        } catch (RuntimeException e) { // Fix for slow port-closing Jenkins
-            if (e.getMessage().toLowerCase().contains("bindexception")) {
-                Thread.sleep(250L);
+        greenMail = new GreenMail(new ServerSetup(5025, "localhost", ServerSetup.PROTOCOL_SMTP));
+        boolean serverUpAndRunning = false;
+        while (!serverUpAndRunning) {
+            try {
+                greenMail.start();
+                serverUpAndRunning = true;
+            } catch (RuntimeException e) { // Fix for slow port-closing Jenkins
+                if (e.getMessage().toLowerCase().contains("bindexception")) {
+                    Thread.sleep(250L);
+                }
             }
         }
     }
 
     @AfterClass
-    public static void stopWiser() {
-        wiser.stop();
+    public static void stopGreenMail() {
+        greenMail.stop();
     }
 
     @After
@@ -76,7 +80,7 @@ public class ContentEngineConfiguratorTest {
         processEngine.getRepositoryService().createDeploymentQuery().list()
             .forEach(d -> processEngine.getRepositoryService().deleteDeployment(d.getId(), true));
 
-        wiser.getMessages().clear();
+        greenMail.reset();
     }
 
     @Test
@@ -88,11 +92,11 @@ public class ContentEngineConfiguratorTest {
 
         processEngine.getRuntimeService().startProcessInstanceByKey("testSendEmailWithAttachment");
 
-        List<WiserMessage> messages = wiser.getMessages();
+        MimeMessage[] messages = greenMail.getReceivedMessages();
         assertThat(messages).hasSize(1);
-        WiserMessage message = messages.get(0);
+        MimeMessage message = messages[0];
 
-        MimeMultipart mm = (MimeMultipart) message.getMimeMessage().getContent();
+        MimeMultipart mm = (MimeMultipart) message.getContent();
         String attachmentFileName = mm.getBodyPart(1).getDataHandler().getName();
         assertThat(attachmentFileName).isEqualTo("myDocument.txt");
     }
@@ -106,11 +110,11 @@ public class ContentEngineConfiguratorTest {
 
         processEngine.getRuntimeService().startProcessInstanceByKey("testSendEmailWithAttachments");
 
-        List<WiserMessage> messages = wiser.getMessages();
+        MimeMessage[] messages = greenMail.getReceivedMessages();
         assertThat(messages).hasSize(1);
-        WiserMessage message = messages.get(0);
+        MimeMessage message = messages[0];
 
-        MimeMultipart mm = (MimeMultipart) message.getMimeMessage().getContent();
+        MimeMultipart mm = (MimeMultipart) message.getContent();
 
         Set<String> contentTypes = new HashSet<>();
         Set<String> names = new HashSet<>();

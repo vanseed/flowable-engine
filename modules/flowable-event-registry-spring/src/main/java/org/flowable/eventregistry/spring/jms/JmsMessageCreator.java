@@ -14,9 +14,9 @@ package org.flowable.eventregistry.spring.jms;
 
 import java.util.Map;
 
-import javax.jms.JMSException;
-import javax.jms.Message;
-import javax.jms.Session;
+import jakarta.jms.JMSException;
+import jakarta.jms.Message;
+import jakarta.jms.Session;
 
 /**
  * A creator of a JMS {@link Message} from the raw event.

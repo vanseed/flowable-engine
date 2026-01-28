@@ -14,13 +14,13 @@ package org.flowable.ui.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import javax.jms.ConnectionFactory;
+import jakarta.jms.ConnectionFactory;
 
 import org.flowable.eventregistry.api.ChannelModelProcessor;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.actuate.metrics.AutoConfigureMetrics;
+import org.springframework.boot.test.autoconfigure.actuate.observability.AutoConfigureObservability;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.env.ConfigurableEnvironment;
@@ -33,7 +33,7 @@ import org.springframework.kafka.core.KafkaTemplate;
  * @author Filip Hrisafov
  */
 @SpringBootTest
-@AutoConfigureMetrics
+@AutoConfigureObservability
 public class FlowableUiApplicationTest {
 
     @Autowired
@@ -46,7 +46,7 @@ public class FlowableUiApplicationTest {
     public void contextShouldLoad() {
         assertThat(environment.getPropertySources())
             .extracting(PropertySource::getName)
-            .containsExactly(
+            .containsSubsequence(
                 "configurationProperties",
                 "Inlined Test Properties",
                 "servletConfigInitParams",

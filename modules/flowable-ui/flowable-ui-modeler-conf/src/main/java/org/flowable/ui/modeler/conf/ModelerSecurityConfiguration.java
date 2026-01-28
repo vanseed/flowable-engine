@@ -14,19 +14,24 @@ package org.flowable.ui.modeler.conf;
 
 import org.flowable.ui.common.properties.FlowableRestAppProperties;
 import org.flowable.ui.common.security.ApiHttpSecurityCustomizer;
+import org.flowable.ui.common.security.DefaultApiHttpSecurityCustomizer;
 import org.flowable.ui.common.security.DefaultPrivileges;
 import org.flowable.ui.common.security.SecurityConstants;
 import org.flowable.ui.modeler.properties.FlowableModelerAppProperties;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 /**
  * Based on http://docs.spring.io/spring-security/site/docs/3.2.x/reference/htmlsingle/#multiple-httpsecurity
- * 
+ *
  * @author Joram Barrez
  * @author Tijs Rademakers
  * @author Filip Hrisafov
@@ -34,53 +39,41 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 @Configuration(proxyBeanMethods = false)
 @EnableWebSecurity
 public class ModelerSecurityConfiguration {
-    
+
     //
     // BASIC AUTH
     //
 
-    @Configuration
+    @Bean
     @Order(SecurityConstants.MODELER_API_SECURITY_ORDER)
-    public static class ModelerApiWebSecurityConfigurationAdapter extends WebSecurityConfigurerAdapter {
+    public SecurityFilterChain modelerApiSecurityFilterChain(
+            HttpSecurity http,
+            FlowableRestAppProperties restAppProperties,
+            FlowableModelerAppProperties modelerAppProperties,
+            ObjectProvider<ApiHttpSecurityCustomizer> apiHttpSecurityCustomizerProvider) throws Exception {
 
-        protected final FlowableRestAppProperties restAppProperties;
-        protected final FlowableModelerAppProperties modelerAppProperties;
-        protected final ApiHttpSecurityCustomizer apiHttpSecurityCustomizer;
+        http
+            .securityMatcher(new AntPathRequestMatcher("/api/editor/**"))
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .csrf(AbstractHttpConfigurer::disable);
 
-        public ModelerApiWebSecurityConfigurationAdapter(FlowableRestAppProperties restAppProperties,
-                FlowableModelerAppProperties modelerAppProperties, ApiHttpSecurityCustomizer apiHttpSecurityCustomizer) {
-            this.restAppProperties = restAppProperties;
-            this.modelerAppProperties = modelerAppProperties;
-            this.apiHttpSecurityCustomizer = apiHttpSecurityCustomizer;
-        }
+        if (modelerAppProperties.isRestEnabled()) {
 
-        @Override
-        protected void configure(HttpSecurity http) throws Exception {
-
-            http
-                .sessionManagement()
-                    .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                .and()
-                    .csrf()
-                    .disable();
-
-            if (modelerAppProperties.isRestEnabled()) {
-
-                if (restAppProperties.isVerifyRestApiPrivilege()) {
-                    http.antMatcher("/api/editor/**").authorizeRequests().antMatchers("/api/editor/**").hasAuthority(DefaultPrivileges.ACCESS_REST_API);
-                } else {
-                    http.antMatcher("/api/editor/**").authorizeRequests().antMatchers("/api/editor/**").authenticated();
-                    
-                }
-
-                apiHttpSecurityCustomizer.customize(http);
-                
+            if (restAppProperties.isVerifyRestApiPrivilege()) {
+                http.authorizeHttpRequests(auth -> auth.anyRequest().hasAuthority(DefaultPrivileges.ACCESS_REST_API));
             } else {
-                http.antMatcher("/api/editor/**").authorizeRequests().antMatchers("/api/editor/**").denyAll();
-                
+                http.authorizeHttpRequests(auth -> auth.anyRequest().authenticated());
             }
-            
+
+            ApiHttpSecurityCustomizer apiHttpSecurityCustomizer = apiHttpSecurityCustomizerProvider
+                    .getIfAvailable(DefaultApiHttpSecurityCustomizer::new);
+            apiHttpSecurityCustomizer.customize(http);
+
+        } else {
+            http.authorizeHttpRequests(auth -> auth.anyRequest().denyAll());
         }
+
+        return http.build();
     }
 
 }

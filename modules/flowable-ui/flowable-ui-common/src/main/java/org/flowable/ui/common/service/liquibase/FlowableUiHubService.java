@@ -12,18 +12,19 @@
  */
 package org.flowable.ui.common.service.liquibase;
 
-import liquibase.hub.core.MockHubService;
-
 /**
- * This is a special implementation of the Liquibase {@link liquibase.hub.HubService}
- * which is automatically disabled.
+ * This class is kept for backwards compatibility purposes.
+ * In Liquibase 4.x, the Hub service has been removed.
+ * This class is no longer needed but kept to avoid breaking changes.
  *
  * @author Filip Hrisafov
+ * @deprecated Hub service is removed in Liquibase 4.x, this class is no longer used
  */
-public class FlowableUiHubService extends MockHubService {
+@Deprecated
+public class FlowableUiHubService {
 
     public FlowableUiHubService() {
-        this.online = false;
+        // No-op constructor for backwards compatibility
     }
 
 }

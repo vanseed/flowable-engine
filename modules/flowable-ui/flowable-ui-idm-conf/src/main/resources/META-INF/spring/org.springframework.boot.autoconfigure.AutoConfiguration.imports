@@ -1,0 +1,3 @@
+org.flowable.ui.idm.conf.ApplicationConfiguration
+org.flowable.ui.idm.conf.IdmSecurityConfiguration
+org.flowable.ui.idm.conf.KeycloakIdmAutoConfiguration

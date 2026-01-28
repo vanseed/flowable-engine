@@ -12,7 +12,7 @@
  */
 package org.flowable.spring.boot;
 
-import javax.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityManagerFactory;
 
 import org.flowable.spring.SpringProcessEngineConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
@@ -27,7 +27,7 @@ import org.springframework.context.annotation.Configuration;
  * @author Filip Hrisafov
  */
 @Configuration(proxyBeanMethods = false)
-@ConditionalOnBean(type = "javax.persistence.EntityManagerFactory")
+@ConditionalOnBean(type = "jakarta.persistence.EntityManagerFactory")
 @ConditionalOnClass(SpringProcessEngineConfiguration.class)
 @AutoConfigureAfter({
     HibernateJpaAutoConfiguration.class

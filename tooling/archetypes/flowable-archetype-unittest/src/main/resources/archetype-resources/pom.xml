@@ -10,7 +10,7 @@
 		<dependency>
 			<groupId>org.flowable</groupId>
 			<artifactId>flowable-engine</artifactId>
-			<version>6.8.1</version>
+			<version>6.8.2</version>
 		</dependency>
 		<dependency>
 			<groupId>junit</groupId>
@@ -30,7 +30,7 @@
 		</dependency>
 		<dependency>
 			<groupId>org.slf4j</groupId>
-			<artifactId>slf4j-log4j12</artifactId>
+			<artifactId>slf4j-reload4j</artifactId>
 			<version>1.7.28</version>
 		</dependency>
 	</dependencies>

@@ -81,7 +81,7 @@ import org.springframework.kafka.retrytopic.DefaultDestinationTopicProcessor;
 import org.springframework.kafka.retrytopic.DefaultDestinationTopicResolver;
 import org.springframework.kafka.retrytopic.DestinationTopic;
 import org.springframework.kafka.retrytopic.DestinationTopicProcessor;
-import org.springframework.kafka.retrytopic.FixedDelayStrategy;
+import org.springframework.kafka.retrytopic.SameIntervalTopicReuseStrategy;
 import org.springframework.kafka.retrytopic.ListenerContainerFactoryConfigurer;
 import org.springframework.kafka.retrytopic.RetryTopicConfiguration;
 import org.springframework.kafka.retrytopic.RetryTopicConfigurationBuilder;
@@ -202,7 +202,7 @@ public class KafkaChannelDefinitionProcessor implements BeanFactoryAware, Applic
 
         KafkaListenerEndpoint mainEndpoint = createKafkaListenerEndpoint(channelModel, tenantId, eventRegistry);
         KafkaListenerContainerFactory<?> containerFactory = resolveContainerFactory(mainEndpoint, null);
-        Collection<KafkaChannelDefinitionProcessor.Configuration> configurations = createEndpointConfigurations(channelModel, tenantId, eventRegistry,
+        Collection<Configuration> configurations = createEndpointConfigurations(channelModel, tenantId, eventRegistry,
                 mainEndpoint, containerFactory);
 
         // Register all the configurations that belong to the main endpoint in order to be able to unregister them later
@@ -214,9 +214,9 @@ public class KafkaChannelDefinitionProcessor implements BeanFactoryAware, Applic
 
     }
 
-    protected Collection<KafkaChannelDefinitionProcessor.Configuration> createEndpointConfigurations(KafkaInboundChannelModel channelModel, String tenantId,
-            EventRegistry eventRegistry,
-            KafkaListenerEndpoint mainEndpoint, KafkaListenerContainerFactory<?> containerFactory
+    protected Collection<Configuration> createEndpointConfigurations(KafkaInboundChannelModel channelModel, String tenantId,
+                                                                     EventRegistry eventRegistry,
+                                                                     KafkaListenerEndpoint mainEndpoint, KafkaListenerContainerFactory<?> containerFactory
     ) {
         ResolvedRetryConfiguration retryConfiguration = resolveRetryConfiguration(channelModel);
 
@@ -253,11 +253,16 @@ public class KafkaChannelDefinitionProcessor implements BeanFactoryAware, Applic
             Collection<KafkaChannelDefinitionProcessor.Configuration> configurations = new ArrayList<>(
                     retryTopicConfiguration.getDestinationTopicProperties().size());
 
-            DefaultDestinationTopicResolver topicResolver = new DefaultDestinationTopicResolver(Clock.systemUTC(), applicationContext);
+            DefaultDestinationTopicResolver topicResolver = new DefaultDestinationTopicResolver(Clock.systemUTC());
+            topicResolver.setApplicationContext(applicationContext);
             DefaultDestinationTopicProcessor processor = new DefaultDestinationTopicProcessor(topicResolver);
             ListenerContainerFactoryConfigurer factoryConfigurer = createListenerContainerFactoryConfigurer(retryConfiguration, backOff, topicResolver);
 
-            DestinationTopicProcessor.Context context = new DestinationTopicProcessor.Context(retryTopicConfiguration.getDestinationTopicProperties());
+            String id = mainEndpoint.getId();
+            if (id == null) {
+                id = "no.id.provided";
+            }
+            DestinationTopicProcessor.Context context = new DestinationTopicProcessor.Context(id, retryTopicConfiguration.getDestinationTopicProperties());
             processor.processDestinationTopicProperties(destinationTopicProperties -> {
                 Suffixer suffixer = new Suffixer(destinationTopicProperties.suffix());
                 if (destinationTopicProperties.isMainEndpoint() || destinationTopicProperties.isDltTopic() || retryConfiguration.hasRetryTopic()) {
@@ -296,7 +301,7 @@ public class KafkaChannelDefinitionProcessor implements BeanFactoryAware, Applic
                     configurations.add(
                             new Configuration(
                                     simpleEndpoint,
-                                    decorateFactory(destinationTopicProperties, factoryConfigurer, retryTopicConfiguration)
+                                    decorateFactory(factoryConfigurer)
                             )
                     );
                 }
@@ -419,14 +424,8 @@ public class KafkaChannelDefinitionProcessor implements BeanFactoryAware, Applic
         return retryTopicTaskScheduler;
     }
 
-    protected KafkaListenerContainerFactory<?> decorateFactory(DestinationTopic.Properties destinationTopicProperties,
-            ListenerContainerFactoryConfigurer factoryConfigurer, RetryTopicConfiguration retryTopicConfiguration) {
-        // This is the same as it is done in the Spring Kata RetryTopicConfigurer
-        return destinationTopicProperties.isMainEndpoint() ?
-                factoryConfigurer.decorateFactoryWithoutSettingContainerProperties((ConcurrentKafkaListenerContainerFactory<?, ?>) containerFactory,
-                        retryTopicConfiguration.forContainerFactoryConfigurer()) :
-                factoryConfigurer.decorateFactory((ConcurrentKafkaListenerContainerFactory<?, ?>) containerFactory,
-                        retryTopicConfiguration.forContainerFactoryConfigurer());
+    protected KafkaListenerContainerFactory<?> decorateFactory(ListenerContainerFactoryConfigurer factoryConfigurer) {
+        return factoryConfigurer.decorateFactory((ConcurrentKafkaListenerContainerFactory<?, ?>) containerFactory);
     }
 
     protected void processOutboundDefinition(KafkaOutboundChannelModel channelModel) {
@@ -1013,7 +1012,7 @@ public class KafkaChannelDefinitionProcessor implements BeanFactoryAware, Applic
                 .autoCreateTopics(retryConfiguration.autoCreateTopics, retryConfiguration.numPartitions, retryConfiguration.replicationFactor)
                 .dltSuffix(dltTopicSuffix)
                 .retryTopicSuffix(retryTopicSuffix)
-                .useSingleTopicForFixedDelays(retryConfiguration.fixedDelayTopicStrategy)
+                .sameIntervalTopicReuseStrategy(retryConfiguration.fixedDelayTopicStrategy)
                 .setTopicSuffixingStrategy(retryConfiguration.topicSuffixingStrategy);
 
         if (dltTopicSuffix == null) {
@@ -1051,7 +1050,7 @@ public class KafkaChannelDefinitionProcessor implements BeanFactoryAware, Applic
         String fixedDelayTopicStrategy = resolveExpressionAsString(retry.getFixedDelayTopicStrategy(), "retry.fixedDelayTopicStrategy");
         // Different default from Spring Kafka
         resolvedRetryConfiguration.fixedDelayTopicStrategy =
-                fixedDelayTopicStrategy == null ? FixedDelayStrategy.SINGLE_TOPIC : FixedDelayStrategy.valueOf(fixedDelayTopicStrategy);
+                fixedDelayTopicStrategy == null ? SameIntervalTopicReuseStrategy.SINGLE_TOPIC : SameIntervalTopicReuseStrategy.valueOf(fixedDelayTopicStrategy);
 
         String topicSuffixingStrategy = resolveExpressionAsString(retry.getTopicSuffixingStrategy(), "retry.topicSuffixingStrategy");
         // Different default from Spring Kafka
@@ -1120,7 +1119,7 @@ public class KafkaChannelDefinitionProcessor implements BeanFactoryAware, Applic
         protected Integer attempts;
         protected String dltTopicSuffix;
         protected String retryTopicSuffix;
-        protected FixedDelayStrategy fixedDelayTopicStrategy;
+        protected SameIntervalTopicReuseStrategy fixedDelayTopicStrategy;
         protected TopicSuffixingStrategy topicSuffixingStrategy;
         protected SleepingBackOffPolicy<?> nonBlockingBackOff;
         protected boolean autoCreateTopics;

@@ -38,7 +38,7 @@ public class FixUserApiHttpSecurityCustomizer implements ApiHttpSecurityCustomiz
                                 .authorities(DefaultPrivileges.ACCESS_REST_API, DefaultPrivileges.ACCESS_ADMIN)
                                 .build()
                 ))
-                .httpBasic();
+                .httpBasic(httpBasic -> {});
 
     }
 }

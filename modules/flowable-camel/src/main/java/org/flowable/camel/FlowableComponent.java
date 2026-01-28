@@ -12,12 +12,13 @@
  */
 package org.flowable.camel;
 
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Endpoint;
 import org.apache.camel.support.DefaultComponent;
-import org.apache.camel.support.IntrospectionSupport;
 import org.flowable.engine.IdentityService;
 import org.flowable.engine.ManagementService;
 import org.flowable.engine.RepositoryService;
@@ -27,7 +28,7 @@ import org.flowable.engine.RuntimeService;
  * This class has been modified to be consistent with the changes to CamelBehavior and its implementations. The set of changes significantly increases the flexibility of our Camel integration, as you
  * can either choose one of three "out-of-the-box" modes, or you can choose to create your own. Please reference the comments for the "CamelBehavior" class for more information on the out-of-the-box
  * implementation class options.
- * 
+ *
  * @author Ryan Johnston (@rjfsu), Tijs Rademakers, Arnold Schrijver
  */
 public class FlowableComponent extends DefaultComponent {
@@ -80,12 +81,35 @@ public class FlowableComponent extends DefaultComponent {
         ae.setCopyVariablesToBodyAsMap(this.copyVariablesToBodyAsMap);
         ae.setCopyCamelBodyToBody(this.copyCamelBodyToBody);
 
-        Map<String, Object> returnVars = IntrospectionSupport.extractProperties(parameters, "var.return.");
+        Map<String, Object> returnVars = extractPropertiesWithPrefix(parameters, "var.return.");
         if (returnVars != null && returnVars.size() > 0) {
             ae.getReturnVarMap().putAll(returnVars);
         }
 
         return ae;
+    }
+
+    /**
+     * Extracts properties from a map that start with a given prefix.
+     * The prefix is removed from the property names in the returned map.
+     * The matching properties are also removed from the original map.
+     *
+     * @param properties the properties map
+     * @param prefix the prefix to match
+     * @return a map containing the extracted properties with prefix removed
+     */
+    private Map<String, Object> extractPropertiesWithPrefix(Map<String, Object> properties, String prefix) {
+        Map<String, Object> result = new HashMap<>();
+        Iterator<Map.Entry<String, Object>> it = properties.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<String, Object> entry = it.next();
+            String key = entry.getKey();
+            if (key.startsWith(prefix)) {
+                result.put(key.substring(prefix.length()), entry.getValue());
+                it.remove();
+            }
+        }
+        return result;
     }
 
     public boolean isCopyVariablesToProperties() {

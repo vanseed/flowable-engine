@@ -21,6 +21,6 @@ public class DefaultApiHttpSecurityCustomizer implements ApiHttpSecurityCustomiz
 
     @Override
     public void customize(HttpSecurity http) throws Exception {
-        http.httpBasic();
+        http.httpBasic(httpBasic -> {});
     }
 }

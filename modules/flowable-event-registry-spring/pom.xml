@@ -8,8 +8,8 @@
     <parent>
         <groupId>org.flowable</groupId>
         <artifactId>flowable-root</artifactId>
-        <relativePath>../..</relativePath>
-        <version>6.8.1</version>
+        <relativePath>../../pom.xml</relativePath>
+        <version>6.8.2</version>
     </parent>
 
     <properties>
@@ -177,14 +177,20 @@
         </dependency>
         <dependency>
             <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-log4j12</artifactId>
+            <artifactId>slf4j-reload4j</artifactId>
             <scope>test</scope>
         </dependency>
 
         <dependency>
             <groupId>org.apache.activemq</groupId>
-            <artifactId>activemq-broker</artifactId>
-            <version>5.16.4</version>
+            <artifactId>artemis-jakarta-server</artifactId>
+            <version>2.37.0</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.activemq</groupId>
+            <artifactId>artemis-jakarta-client</artifactId>
+            <version>2.37.0</version>
             <scope>test</scope>
         </dependency>
         <dependency>

@@ -17,8 +17,6 @@ import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.logging.Level;
 
-import org.flowable.ui.common.service.liquibase.FlowableUiHubService;
-
 import liquibase.Scope;
 import liquibase.ui.LoggerUIService;
 
@@ -27,11 +25,10 @@ import liquibase.ui.LoggerUIService;
  */
 public class LiquibaseUtil {
 
-    private static final String LIQUIBASE_HUB_SERVICE_CLASS_NAME = "liquibase.hub.HubService";
     protected static final Map<String, Object> LIQUIBASE_SCOPE_VALUES = new HashMap<>();
 
     static {
-        LIQUIBASE_SCOPE_VALUES.put("liquibase.plugin." + LIQUIBASE_HUB_SERVICE_CLASS_NAME, FlowableUiHubService.class);
+        // In Liquibase 4.x, Hub service is removed, so we only configure UI service
         LoggerUIService uiService = new LoggerUIService();
         uiService.setStandardLogLevel(Level.FINE);
         LIQUIBASE_SCOPE_VALUES.put(Scope.Attr.ui.name(), uiService);

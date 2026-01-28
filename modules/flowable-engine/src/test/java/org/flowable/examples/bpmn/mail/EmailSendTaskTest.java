@@ -1,9 +1,9 @@
 /* Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -17,10 +17,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Date;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
-import javax.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeMessage;
 
 import org.flowable.engine.impl.test.PluggableFlowableTestCase;
 import org.flowable.engine.test.Deployment;
@@ -28,8 +27,9 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.subethamail.wiser.Wiser;
-import org.subethamail.wiser.WiserMessage;
+
+import com.icegreen.greenmail.util.GreenMail;
+import com.icegreen.greenmail.util.ServerSetup;
 
 /**
  * @author Joram Barrez
@@ -39,18 +39,17 @@ import org.subethamail.wiser.WiserMessage;
 @Tag("email")
 public class EmailSendTaskTest extends PluggableFlowableTestCase {
 
-    /* Wiser is a fake email server for unit testing */
-    private Wiser wiser;
+    /* GreenMail is a fake email server for unit testing */
+    private GreenMail greenMail;
 
     @BeforeEach
     protected void setUp() throws Exception {
         boolean serverUpAndRunning = false;
         while (!serverUpAndRunning) {
-            wiser = new Wiser();
-            wiser.setPort(5025);
+            greenMail = new GreenMail(new ServerSetup(5025, "localhost", ServerSetup.PROTOCOL_SMTP));
 
             try {
-                wiser.start();
+                greenMail.start();
                 serverUpAndRunning = true;
             } catch (RuntimeException e) { // Fix for slow port-closing Jenkins
                 if (e.getMessage().toLowerCase().contains("bindexception")) {
@@ -62,7 +61,7 @@ public class EmailSendTaskTest extends PluggableFlowableTestCase {
 
     @AfterEach
     protected void tearDown() throws Exception {
-        wiser.stop();
+        greenMail.stop();
     }
 
     @Test
@@ -86,11 +85,10 @@ public class EmailSendTaskTest extends PluggableFlowableTestCase {
 
         runtimeService.startProcessInstanceByKey("sendMailExample", vars);
 
-        List<WiserMessage> messages = wiser.getMessages();
+        MimeMessage[] messages = greenMail.getReceivedMessages();
         assertThat(messages).hasSize(1);
 
-        WiserMessage message = messages.get(0);
-        MimeMessage mimeMessage = message.getMimeMessage();
+        MimeMessage mimeMessage = messages[0];
 
         assertThat(mimeMessage.getHeader("Subject", null)).isEqualTo("Your order " + orderId + " has been shipped");
         assertThat(mimeMessage.getHeader("From", null)).isEqualTo(from);
@@ -110,11 +108,10 @@ public class EmailSendTaskTest extends PluggableFlowableTestCase {
 
         runtimeService.startProcessInstanceByKey("sendMailWithStaticHeaderExample", vars);
 
-        List<WiserMessage> messages = wiser.getMessages();
+        MimeMessage[] messages = greenMail.getReceivedMessages();
         assertThat(messages).hasSize(1);
 
-        WiserMessage message = messages.get(0);
-        MimeMessage mimeMessage = message.getMimeMessage();
+        MimeMessage mimeMessage = messages[0];
 
         assertThat(mimeMessage.getHeader("From", null)).isEqualTo(from);
         assertThat(mimeMessage.getHeader("To", null)).contains(recipient);
@@ -140,11 +137,10 @@ public class EmailSendTaskTest extends PluggableFlowableTestCase {
 
         runtimeService.startProcessInstanceByKey("sendMailWithVariableHeaderExample", vars);
 
-        List<WiserMessage> messages = wiser.getMessages();
+        MimeMessage[] messages = greenMail.getReceivedMessages();
         assertThat(messages).hasSize(1);
 
-        WiserMessage message = messages.get(0);
-        MimeMessage mimeMessage = message.getMimeMessage();
+        MimeMessage mimeMessage = messages[0];
 
         assertThat(mimeMessage.getHeader("From", null)).isEqualTo(from);
         assertThat(mimeMessage.getHeader("To", null)).contains(recipient);

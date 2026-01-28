@@ -506,18 +506,21 @@ class JmsChannelDefinitionProcessorTest {
         
         Map<String, String> customerObj = new HashMap<>();
         customerObj.put("name", "John Doe");
+        // JMS spec only allows primitive types and String as message properties
+        // so we serialize the custom object to JSON string
+        String customerJson = "{\"name\":\"John Doe\"}";
 
         jmsTemplate.convertAndSend("test-customer", "{"
                 + "    \"eventKey\": \"test\","
                 + "    \"name\": \"Kermit the Frog\""
                 + "}", messageProcessor -> {
-                
+
             messageProcessor.setStringProperty("testStringHeader", "123");
             messageProcessor.setLongProperty("testLongHeader", 123l);
             messageProcessor.setIntProperty("testIntHeader", 123);
             messageProcessor.setBooleanProperty("testBooleanHeader", true);
             messageProcessor.setDoubleProperty("testDoubleHeader", 12.3);
-            messageProcessor.setObjectProperty("testCustomerHeader", customerObj);
+            messageProcessor.setStringProperty("testCustomerHeader", customerJson);
             return messageProcessor;
         });
 
@@ -540,7 +543,7 @@ class JmsChannelDefinitionProcessorTest {
                 tuple("testIntHeader", 123),
                 tuple("testBooleanHeader", true),
                 tuple("testDoubleHeader", 12.3),
-                tuple("testCustomerHeader", customerObj)
+                tuple("testCustomerHeader", customerJson)
             );
         assertThat(kermitEvent.getCorrelationParameterInstances()).isEmpty();
     }

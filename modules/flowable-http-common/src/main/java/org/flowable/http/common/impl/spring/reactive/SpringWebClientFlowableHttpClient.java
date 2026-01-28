@@ -33,6 +33,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.MultipartBodyBuilder;
@@ -219,8 +220,9 @@ public class SpringWebClientFlowableHttpClient implements FlowableAsyncHttpClien
     protected HttpResponse toFlowableHttpResponse(ResponseEntity<ByteArrayResource> response) {
         HttpResponse responseInfo = new HttpResponse();
 
-        responseInfo.setStatusCode(response.getStatusCodeValue());
-        responseInfo.setReason(response.getStatusCode().getReasonPhrase());
+        responseInfo.setStatusCode(response.getStatusCode().value());
+        HttpStatus resolvedStatus = HttpStatus.resolve(response.getStatusCode().value());
+        responseInfo.setReason(resolvedStatus != null ? resolvedStatus.getReasonPhrase() : "");
 
         responseInfo.setHttpHeaders(toFlowableHeaders(response.getHeaders()));
 

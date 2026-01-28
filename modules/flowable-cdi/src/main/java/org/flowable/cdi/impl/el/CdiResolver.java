@@ -15,9 +15,9 @@ package org.flowable.cdi.impl.el;
 import java.beans.FeatureDescriptor;
 import java.util.Iterator;
 
-import javax.el.FunctionMapper;
-import javax.el.VariableMapper;
-import javax.enterprise.inject.spi.BeanManager;
+import jakarta.el.FunctionMapper;
+import jakarta.el.VariableMapper;
+import jakarta.enterprise.inject.spi.BeanManager;
 
 import org.flowable.cdi.impl.util.BeanManagerLookup;
 import org.flowable.cdi.impl.util.ProgrammaticBeanLookup;
@@ -44,10 +44,10 @@ import org.flowable.common.engine.impl.javax.el.ELResolver;
  */
 public class CdiResolver extends ELResolver {
 
-    protected javax.el.ELContext context;
+    protected jakarta.el.ELContext context;
 
     public CdiResolver() {
-        context = new javax.el.ELContext() {
+        context = new jakarta.el.ELContext() {
 
             @Override
             public VariableMapper getVariableMapper() {
@@ -60,7 +60,7 @@ public class CdiResolver extends ELResolver {
             }
 
             @Override
-            public javax.el.ELResolver getELResolver() {
+            public jakarta.el.ELResolver getELResolver() {
                 return getWrappedResolver();
             }
         };
@@ -70,9 +70,9 @@ public class CdiResolver extends ELResolver {
         return BeanManagerLookup.getBeanManager();
     }
 
-    protected javax.el.ELResolver getWrappedResolver() {
+    protected jakarta.el.ELResolver getWrappedResolver() {
         BeanManager beanManager = getBeanManager();
-        javax.el.ELResolver resolver = beanManager.getELResolver();
+        jakarta.el.ELResolver resolver = beanManager.getELResolver();
         return resolver;
     }
 
@@ -83,7 +83,8 @@ public class CdiResolver extends ELResolver {
 
     @Override
     public Iterator<FeatureDescriptor> getFeatureDescriptors(ELContext context, Object base) {
-        return getWrappedResolver().getFeatureDescriptors(this.context, base);
+        // Return null as this method is deprecated in Jakarta EL 6.0 and the wrapped resolver may not support it
+        return null;
     }
 
     @Override

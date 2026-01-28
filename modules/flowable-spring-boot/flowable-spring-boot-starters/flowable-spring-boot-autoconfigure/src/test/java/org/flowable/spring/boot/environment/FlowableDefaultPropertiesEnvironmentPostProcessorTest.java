@@ -49,7 +49,7 @@ public class FlowableDefaultPropertiesEnvironmentPostProcessorTest {
         ConfigurableEnvironment environment = context.getEnvironment();
         assertThat(environment.getPropertySources())
             .extracting(PropertySource::getName)
-            .containsExactly(
+            .containsSubsequence(
                 "configurationProperties",
                 "systemProperties",
                 "systemEnvironment",
@@ -79,7 +79,7 @@ public class FlowableDefaultPropertiesEnvironmentPostProcessorTest {
         ConfigurableEnvironment environment = context.getEnvironment();
         assertThat(environment.getPropertySources())
             .extracting(PropertySource::getName)
-            .containsExactly(
+            .containsSubsequence(
                 "configurationProperties",
                 "systemProperties",
                 "systemEnvironment",

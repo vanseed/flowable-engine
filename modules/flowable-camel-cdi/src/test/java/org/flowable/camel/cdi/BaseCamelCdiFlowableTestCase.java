@@ -12,7 +12,7 @@
  */
 package org.flowable.camel.cdi;
 
-import javax.enterprise.inject.spi.BeanManager;
+import jakarta.enterprise.inject.spi.BeanManager;
 
 import org.flowable.cdi.impl.util.ProgrammaticBeanLookup;
 import org.flowable.engine.ManagementService;

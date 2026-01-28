@@ -24,13 +24,15 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 @Configuration
 @EnableWebSecurity
-public class SecurityConfiguration extends WebSecurityConfigurerAdapter {
-    
+public class SecurityConfiguration {
+
     protected final RestAppProperties restAppProperties;
 
     public SecurityConfiguration(RestAppProperties restAppProperties) {
@@ -43,52 +45,44 @@ public class SecurityConfiguration extends WebSecurityConfigurerAdapter {
         basicAuthenticationProvider.setVerifyRestApiPrivilege(isVerifyRestApiPrivilege());
         return basicAuthenticationProvider;
     }
-    
-    @Override
-    protected void configure(HttpSecurity http) throws Exception {
-        HttpSecurity httpSecurity = http.authenticationProvider(authenticationProvider())
-                .sessionManagement()
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                .and()
-                .csrf().disable();
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http.authenticationProvider(authenticationProvider())
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .csrf(AbstractHttpConfigurer::disable);
 
         if (restAppProperties.getCors().isEnabled()) {
-            httpSecurity.apply(new PropertyBasedCorsFilter(restAppProperties));
+            http.with(new PropertyBasedCorsFilter(restAppProperties), cors -> {});
         }
 
         // Swagger docs
         if (isSwaggerDocsEnabled()) {
-            httpSecurity
-                .authorizeRequests()
-                .antMatchers("/docs/**").permitAll();
-
+            http.authorizeHttpRequests(auth -> auth
+                .requestMatchers(new AntPathRequestMatcher("/docs/**")).permitAll());
         } else {
-            httpSecurity
-                .authorizeRequests()
-                .antMatchers("/docs/**").denyAll();
-            
+            http.authorizeHttpRequests(auth -> auth
+                .requestMatchers(new AntPathRequestMatcher("/docs/**")).denyAll());
         }
 
-        httpSecurity
-            .authorizeRequests()
+        http.authorizeHttpRequests(auth -> auth
             .requestMatchers(EndpointRequest.to(InfoEndpoint.class, HealthEndpoint.class)).authenticated()
-            .requestMatchers(EndpointRequest.toAnyEndpoint()).hasAnyAuthority(SecurityConstants.ACCESS_ADMIN);
+            .requestMatchers(EndpointRequest.toAnyEndpoint()).hasAnyAuthority(SecurityConstants.ACCESS_ADMIN));
 
         // Rest API access
         if (isVerifyRestApiPrivilege()) {
-            httpSecurity
-                .authorizeRequests()
-                .anyRequest()
-                .hasAuthority(SecurityConstants.PRIVILEGE_ACCESS_REST_API).and ().httpBasic();
-            
+            http.authorizeHttpRequests(auth -> auth
+                .anyRequest().hasAuthority(SecurityConstants.PRIVILEGE_ACCESS_REST_API))
+                .httpBasic(httpBasic -> {});
         } else {
-            httpSecurity
-            .authorizeRequests()
-            .anyRequest()
-            .authenticated().and().httpBasic();
+            http.authorizeHttpRequests(auth -> auth
+                .anyRequest().authenticated())
+                .httpBasic(httpBasic -> {});
         }
+
+        return http.build();
     }
-    
+
     protected boolean isVerifyRestApiPrivilege() {
         String authMode = restAppProperties.getAuthenticationMode();
         if (StringUtils.isNotEmpty(authMode)) {
@@ -96,7 +90,7 @@ public class SecurityConfiguration extends WebSecurityConfigurerAdapter {
         }
         return true; // checking privilege is the default
     }
-    
+
     protected boolean isSwaggerDocsEnabled() {
         return restAppProperties.isSwaggerDocsEnabled();
     }

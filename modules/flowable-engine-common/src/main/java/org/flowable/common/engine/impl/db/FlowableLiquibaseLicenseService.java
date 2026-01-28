@@ -12,6 +12,7 @@
  */
 package org.flowable.common.engine.impl.db;
 
+import liquibase.license.LicenseInfo;
 import liquibase.license.LicenseInstallResult;
 import liquibase.license.LicenseService;
 import liquibase.license.Location;
@@ -43,6 +44,11 @@ public class FlowableLiquibaseLicenseService implements LicenseService {
     @Override
     public String getLicenseInfo() {
         return "Temporary License Service by Flowable that works without jaxb-api. This license service is only value for the community edition of Liquibase";
+    }
+
+    @Override
+    public LicenseInfo getLicenseInfoObject() {
+        return null;
     }
 
     @Override

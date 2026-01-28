@@ -14,7 +14,6 @@ package org.flowable.cmmn.test.task;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.fail;
-import static org.assertj.core.api.Assertions.tuple;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -26,10 +25,12 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import javax.activation.DataHandler;
-import javax.mail.MessagingException;
-import javax.mail.internet.MimeMessage;
-import javax.mail.internet.MimeMultipart;
+import jakarta.activation.DataHandler;
+import jakarta.mail.Address;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeMultipart;
 
 import org.apache.commons.lang3.Validate;
 import org.flowable.cmmn.engine.test.CmmnDeployment;
@@ -39,11 +40,11 @@ import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.jupiter.api.Tag;
-import org.subethamail.wiser.Wiser;
-import org.subethamail.wiser.WiserMessage;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.icegreen.greenmail.util.GreenMail;
+import com.icegreen.greenmail.util.ServerSetup;
 
 /**
  * @author Joram Barrez
@@ -51,22 +52,17 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 @Tag("email")
 public class CmmnMailTaskTest extends FlowableCmmnTestCase {
 
-    protected static Wiser wiser;
+    protected static GreenMail greenMail;
 
     @BeforeClass
-    public static void setupWiser() throws Exception {
-        wiser = new Wiser();
-        wiser.setPort(5025);
-
+    public static void setupGreenMail() throws Exception {
         int counter = 0;
         boolean serverUpAndRunning = false;
         while (!serverUpAndRunning && counter++ < 11) {
-
-            wiser = new Wiser();
-            wiser.setPort(5025);
+            greenMail = new GreenMail(new ServerSetup(5025, "localhost", ServerSetup.PROTOCOL_SMTP));
 
             try {
-                wiser.start();
+                greenMail.start();
                 serverUpAndRunning = true;
             } catch (RuntimeException e) { // Fix for slow port-closing Jenkins
                 if (e.getMessage().toLowerCase().contains("bindexception")) {
@@ -78,24 +74,24 @@ public class CmmnMailTaskTest extends FlowableCmmnTestCase {
 
     @Before
     public void resetMessages() {
-        wiser.getMessages().clear();
+        greenMail.reset();
     }
 
     @AfterClass
-    public static void stopWiser() {
-        wiser.stop();
+    public static void stopGreenMail() {
+        greenMail.stop();
     }
 
     @Test
     @CmmnDeployment
     public void testSimpleTextMail() throws Exception {
         cmmnRuntimeService.createCaseInstanceBuilder().caseDefinitionKey("testSimpleTextMail").start();
-        List<WiserMessage> messages = wiser.getMessages();
+        MimeMessage[] messages = greenMail.getReceivedMessages();
         assertThat(messages).hasSize(1);
 
-        WiserMessage message = messages.get(0);
+        MimeMessage message = messages[0];
         assertEmailSend(message, false, "Hello!", "This is a test", "flowable@localhost", Collections.singletonList("test@flowable.org"), null);
-        assertThat(message.getMimeMessage().getContentType()).isEqualTo("text/plain; charset=us-ascii");
+        assertThat(message.getContentType()).isEqualTo("text/plain; charset=us-ascii");
 
     }
 
@@ -110,11 +106,11 @@ public class CmmnMailTaskTest extends FlowableCmmnTestCase {
                     .caseDefinitionKey("testSimpleTextMail")
                     .start();
 
-            List<WiserMessage> messages = wiser.getMessages();
+            MimeMessage[] messages = greenMail.getReceivedMessages();
             assertThat(messages).hasSize(1);
 
-            WiserMessage message = messages.get(0);
-            assertThat(message.getMimeMessage().getContentType()).isEqualTo("text/plain; charset=UTF-8");
+            MimeMessage message = messages[0];
+            assertThat(message.getContentType()).isEqualTo("text/plain; charset=UTF-8");
         } finally {
             cmmnEngineConfiguration.setMailServerDefaultCharset(originalCharset);
         }
@@ -123,22 +119,30 @@ public class CmmnMailTaskTest extends FlowableCmmnTestCase {
 
     @Test
     @CmmnDeployment
-    public void testSimpleTextMailMultipleRecipients() {
+    public void testSimpleTextMailMultipleRecipients() throws MessagingException {
         cmmnRuntimeService.createCaseInstanceBuilder().caseDefinitionKey("testMail").start();
-        List<WiserMessage> messages = wiser.getMessages();
+
+        // 3 recipients == 3 emails in greenMail (one copy per envelope recipient)
+        // Each copy has the same TO header containing all 3 recipients
+        MimeMessage[] messages = greenMail.getReceivedMessages();
         assertThat(messages).hasSize(3);
 
-        List<String> recipients = new ArrayList<>();
-        for (WiserMessage message : messages) {
-            recipients.add(message.getEnvelopeReceiver());
+        // Verify that each message has all 3 recipients in the TO header
+        for (MimeMessage message : messages) {
+            Address[] toAddresses = message.getRecipients(MimeMessage.RecipientType.TO);
+            assertThat(toAddresses).hasSize(3);
+            List<String> recipients = new ArrayList<>();
+            for (Address addr : toAddresses) {
+                recipients.add(((InternetAddress) addr).getAddress());
+            }
+            assertThat(recipients)
+                    .contains("one@flowable.org", "two@flowable.org", "three@flowable.org");
         }
-        assertThat(recipients)
-                .contains("one@flowable.org", "two@flowable.org", "three@flowable.org");
     }
 
     @Test
     @CmmnDeployment
-    public void testTextMailExpressions() {
+    public void testTextMailExpressions() throws MessagingException {
         cmmnRuntimeService.createCaseInstanceBuilder()
             .caseDefinitionKey("testMail")
             .variable("toVar", "to@flowable.org")
@@ -149,23 +153,30 @@ public class CmmnMailTaskTest extends FlowableCmmnTestCase {
             .variable("bodyVar", "The test body")
             .start();
 
-        List<WiserMessage> messages = wiser.getMessages();
+        // Email sent to: TO=to@flowable.org, CC=cc@flowable.org, BCC=bcc@flowable.org
+        // GreenMail receives 3 copies (one per envelope recipient)
+        // Each copy has same headers: TO=to@flowable.org, CC=cc@flowable.org (BCC is not in headers)
+        MimeMessage[] messages = greenMail.getReceivedMessages();
+        assertThat(messages).hasSize(3);
 
-        assertEmailSend(messages.get(0), false, "Hello Testing", "The test body",
+        assertEmailSend(messages[0], false, "Hello Testing", "The test body",
             "from@flowable.org",
             Collections.singletonList("to@flowable.org"),
             Collections.singletonList("cc@flowable.org"));
 
-        assertThat(messages)
-            .extracting(WiserMessage::getEnvelopeSender, WiserMessage::getEnvelopeReceiver)
-            .containsExactlyInAnyOrder(
-                tuple("from@flowable.org", "to@flowable.org"),
-                tuple("from@flowable.org", "cc@flowable.org"),
-                tuple("from@flowable.org", "bcc@flowable.org")
-            );
+        // All 3 messages should have the same FROM and same TO/CC headers
+        for (MimeMessage message : messages) {
+            assertThat(getFrom(message)).isEqualTo("from@flowable.org");
+            Address[] toAddresses = message.getRecipients(MimeMessage.RecipientType.TO);
+            assertThat(toAddresses).hasSize(1);
+            assertThat(((InternetAddress) toAddresses[0]).getAddress()).isEqualTo("to@flowable.org");
+            Address[] ccAddresses = message.getRecipients(MimeMessage.RecipientType.CC);
+            assertThat(ccAddresses).hasSize(1);
+            assertThat(((InternetAddress) ccAddresses[0]).getAddress()).isEqualTo("cc@flowable.org");
+        }
 
     }
-    
+
     @Test
     @CmmnDeployment(resources = "org/flowable/cmmn/test/task/CmmnMailTaskTest.testTextMailExpressions.cmmn")
     public void testDynamicRecipientsStringList() throws MessagingException {
@@ -197,8 +208,8 @@ public class CmmnMailTaskTest extends FlowableCmmnTestCase {
                 .variable("subjectVar", "Testing")
                 .variable("bodyVar", "The test body")
                 .start();
-        List<WiserMessage> messages = wiser.getMessages();
-        MimeMessage mimeMessage = messages.get(0).getMimeMessage();
+        MimeMessage[] messages = greenMail.getReceivedMessages();
+        MimeMessage mimeMessage = messages[0];
         assertThat(mimeMessage.getHeader("To", null)).isEqualTo("flowable@localhost, misspiggy@flowable.org");
         assertThat(mimeMessage.getHeader("Cc", null)).isEqualTo("flowable@localhost, misspiggy@flowable.org");
 
@@ -206,24 +217,38 @@ public class CmmnMailTaskTest extends FlowableCmmnTestCase {
 
     @Test
     @CmmnDeployment
-    public void testCcBccWithoutTo() {
+    public void testCcBccWithoutTo() throws MessagingException {
         cmmnRuntimeService.createCaseInstanceBuilder()
             .caseDefinitionKey("testCcBccWithoutToMail")
             .start();
 
-        List<WiserMessage> messages = wiser.getMessages();
+        // Email sent to: CC=cc@flowable.org, BCC=bcc@flowable.org (no TO)
+        // GreenMail receives 2 messages (one per envelope recipient)
+        MimeMessage[] messages = greenMail.getReceivedMessages();
+        assertThat(messages).hasSize(2);
 
-        assertEmailSend(messages.get(0), false, "Hello!", "This is a test",
+        // Find the message with CC header (not BCC)
+        MimeMessage ccMessage = null;
+        MimeMessage bccMessage = null;
+        for (MimeMessage message : messages) {
+            Address[] ccAddresses = message.getRecipients(MimeMessage.RecipientType.CC);
+            if (ccAddresses != null && ccAddresses.length > 0) {
+                ccMessage = message;
+            } else {
+                bccMessage = message;
+            }
+        }
+
+        // Verify the CC email
+        assertThat(ccMessage).isNotNull();
+        assertEmailSend(ccMessage, false, "Hello!", "This is a test",
             "flowable@localhost",
             null,
             Collections.singletonList("cc@flowable.org"));
 
-        assertThat(messages)
-            .extracting(WiserMessage::getEnvelopeSender, WiserMessage::getEnvelopeReceiver)
-            .containsExactlyInAnyOrder(
-                tuple("flowable@localhost", "cc@flowable.org"),
-                tuple("flowable@localhost", "bcc@flowable.org")
-            );
+        // Verify the BCC email (no visible recipients in headers except CC which is also null for BCC)
+        assertThat(bccMessage).isNotNull();
+        assertThat(getFrom(bccMessage)).isEqualTo("flowable@localhost");
 
     }
 
@@ -236,25 +261,49 @@ public class CmmnMailTaskTest extends FlowableCmmnTestCase {
             .variable("gender", "male")
             .start();
 
-        List<WiserMessage> messages = wiser.getMessages();
+        MimeMessage[] messages = greenMail.getReceivedMessages();
         assertThat(messages).hasSize(1);
-        WiserMessage message = messages.get(0);
+        MimeMessage message = messages[0];
 
         assertEmailSend(message, true, "Hello", "Mr. <b>Kermit</b>", "test@flowable.org", Collections.singletonList("test@flowable.org"), null);
 
-        MimeMultipart mm = (MimeMultipart) message.getMimeMessage().getContent();
+        MimeMultipart mm = (MimeMultipart) message.getContent();
         assertThat(mm.getCount()).isEqualTo(2);
         String attachmentFileName = mm.getBodyPart(1).getDataHandler().getName();
         assertThat(attachmentFileName).isEqualTo(new TestAttachmentBean().getFile().getName());
     }
 
+    // Helper methods for GreenMail
+
+    private String getFrom(MimeMessage message) {
+        try {
+            Address[] from = message.getFrom();
+            if (from != null && from.length > 0) {
+                return ((InternetAddress) from[0]).getAddress();
+            }
+            return null;
+        } catch (MessagingException e) {
+            return null;
+        }
+    }
+
+    private String getFirstTo(MimeMessage message) {
+        try {
+            Address[] recipients = message.getAllRecipients();
+            if (recipients != null && recipients.length > 0) {
+                return ((InternetAddress) recipients[0]).getAddress();
+            }
+            return null;
+        } catch (MessagingException e) {
+            return null;
+        }
+    }
+
     // Helper
 
-    private void assertEmailSend(WiserMessage emailMessage, boolean htmlMail, String subject, String message, String from,
+    private void assertEmailSend(MimeMessage mimeMessage, boolean htmlMail, String subject, String message, String from,
             List<String> to, List<String> cc) {
         try {
-            MimeMessage mimeMessage = emailMessage.getMimeMessage();
-
             if (htmlMail) {
                 assertThat(mimeMessage.getContentType()).contains("multipart/mixed");
             } else {

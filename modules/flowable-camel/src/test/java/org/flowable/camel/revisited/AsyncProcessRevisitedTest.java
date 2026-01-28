@@ -16,6 +16,7 @@ package org.flowable.camel.revisited;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.builder.NotifyBuilder;
@@ -67,8 +68,8 @@ public class AsyncProcessRevisitedTest extends SpringFlowableTestCase {
         assertThat(executionList).hasSize(3);
         waitForJobExecutorToProcessAllJobsAndExecutableTimerJobs(7000, 200);
 
-        assertThat(oneExchangeSendToFlowableReceive1.matchesMockWaitTime()).isTrue();
-        assertThat(oneExchangeSendToFlowableReceive2.matchesMockWaitTime()).isTrue();
+        assertThat(oneExchangeSendToFlowableReceive1.matches(10, TimeUnit.SECONDS)).isTrue();
+        assertThat(oneExchangeSendToFlowableReceive2.matches(10, TimeUnit.SECONDS)).isTrue();
         assertThat(runtimeService.createProcessInstanceQuery().processInstanceId(processInstance.getId()).count()).isZero();
     }
 }

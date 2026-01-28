@@ -1,0 +1,505 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Flowable                                                           [pom]
+[INFO] Flowable - BPMN Model                                              [jar]
+[INFO] Flowable - Process Validation                                      [jar]
+[INFO] Flowable - BPMN Layout                                             [jar]
+[INFO] Flowable - Image Generator                                         [jar]
+[INFO] Flowable - Engine Common API                                       [jar]
+[INFO] Flowable - Variable Service API                                    [jar]
+[INFO] Flowable - Event Registry Model                                    [jar]
+[INFO] Flowable - Event Registry API                                      [jar]
+[INFO] Flowable - Engine Common                                           [jar]
+[INFO] Flowable - BPMN Converter                                          [jar]
+[INFO] Flowable - Entity Link Service API                                 [jar]
+[INFO] Flowable - Entity Link Service                                     [jar]
+[INFO] Flowable - Variable Service                                        [jar]
+[INFO] Flowable - Identity Link Service API                               [jar]
+[INFO] Flowable - Identity Link Service                                   [jar]
+[INFO] flowable-event-registry-json-converter                             [jar]
+[INFO] Flowable - Event Subscription Service API                          [jar]
+[INFO] Flowable - Event Registry                                          [jar]
+[INFO] flowable-event-registry-configurator                               [jar]
+[INFO] Flowable - Event Subscription Service                              [jar]
+[INFO] Flowable - Task Service API                                        [jar]
+[INFO] Flowable - IDM API                                                 [jar]
+[INFO] Flowable - Task Service                                            [jar]
+[INFO] Flowable - Job Service API                                         [jar]
+[INFO] Flowable - Job Service                                             [jar]
+[INFO] Flowable Job Spring Service                                        [jar]
+[INFO] Flowable - Batch Service API                                       [jar]
+[INFO] Flowable - Batch Service                                           [jar]
+[INFO] Flowable - IDM Engine                                              [jar]
+[INFO] flowable-idm-engine-configurator                                   [jar]
+[INFO] Flowable - Form API                                                [jar]
+[INFO] Flowable - Form Model                                              [jar]
+[INFO] flowable-form-json-converter                                       [jar]
+[INFO] Flowable - Form Engine                                             [jar]
+[INFO] Flowable - CMMN Model                                              [jar]
+[INFO] Flowable - DMN Model                                               [jar]
+[INFO] Flowable - DMN API                                                 [jar]
+[INFO] Flowable - CMMN API                                                [jar]
+[INFO] Flowable - Content API                                             [jar]
+[INFO] Flowable - HTTP Common                                             [jar]
+[INFO] Flowable - Engine                                                  [jar]
+[INFO] Flowable - Form Engine Configurator                                [jar]
+[INFO] Flowable - DMN JSON Converter                                      [jar]
+[INFO] Flowable - DMN XML Converter                                       [jar]
+[INFO] Flowable - DMN Image Generator                                     [jar]
+[INFO] Flowable - DMN Engine                                              [jar]
+[INFO] Flowable - CMMN Image Generator                                    [jar]
+[INFO] Flowable - CMMN Converter                                          [jar]
+[INFO] Flowable - Case Validation                                         [jar]
+[INFO] Flowable - CMMN Engine                                             [jar]
+[INFO] Flowable - CMMN Engine Configurator                                [jar]
+[INFO] Flowable - Dmn Engine Configurator                                 [jar]
+[INFO] Flowable - App Engine API                                          [jar]
+[INFO] Flowable - App Engine                                              [jar]
+[INFO] flowable-spring-security                                           [jar]
+[INFO] 
+[INFO] ---------------------< org.flowable:flowable-root >---------------------
+[INFO] Building Flowable 6.8.2                                           [1/56]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- maven-dependency-plugin:2.8:tree (default-cli) @ flowable-root ---
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia-sink-api/1.0-alpha-10/doxia-sink-api-1.0-alpha-10.pom
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia-sink-api/1.0-alpha-10/doxia-sink-api-1.0-alpha-10.pom (0 B at 0 B/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia/1.0-alpha-10/doxia-1.0-alpha-10.pom
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia/1.0-alpha-10/doxia-1.0-alpha-10.pom (0 B at 0 B/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/reporting/maven-reporting-impl/2.0.5/maven-reporting-impl-2.0.5.pom
+Progress (1): 4.1 kB
+Progress (1): 4.2 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/reporting/maven-reporting-impl/2.0.5/maven-reporting-impl-2.0.5.pom (4.2 kB at 10 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/shared/maven-doxia-tools/1.0.2/maven-doxia-tools-1.0.2.pom
+Progress (1): 4.1 kB
+Progress (1): 5.9 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/shared/maven-doxia-tools/1.0.2/maven-doxia-tools-1.0.2.pom (5.9 kB at 14 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/shared/maven-shared-components/11/maven-shared-components-11.pom
+Progress (1): 4.1 kB
+Progress (1): 8.2 kB
+Progress (1): 8.3 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/shared/maven-shared-components/11/maven-shared-components-11.pom (8.3 kB at 20 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/commons-validator/commons-validator/1.2.0/commons-validator-1.2.0.pom
+Downloaded from central: https://repo.maven.apache.org/maven2/commons-validator/commons-validator/1.2.0/commons-validator-1.2.0.pom (0 B at 0 B/s)
+Downloading from central: https://repo.maven.apache.org/maven2/xml-apis/xml-apis/2.0.2/xml-apis-2.0.2.pom
+Downloaded from central: https://repo.maven.apache.org/maven2/xml-apis/xml-apis/2.0.2/xml-apis-2.0.2.pom (0 B at 0 B/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-archiver/2.3/plexus-archiver-2.3.pom
+Progress (1): 3.4 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-archiver/2.3/plexus-archiver-2.3.pom (3.4 kB at 8.3 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-io/2.0.6/plexus-io-2.0.6.pom
+Progress (1): 2.2 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-io/2.0.6/plexus-io-2.0.6.pom (2.2 kB at 5.4 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/3.0.9/plexus-utils-3.0.9.pom
+Progress (1): 3.1 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/3.0.9/plexus-utils-3.0.9.pom (3.1 kB at 8.1 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/shared/maven-dependency-analyzer/1.4/maven-dependency-analyzer-1.4.pom
+Progress (1): 4.1 kB
+Progress (1): 5.2 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/shared/maven-dependency-analyzer/1.4/maven-dependency-analyzer-1.4.pom (5.2 kB at 12 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-project/2.0.5/maven-project-2.0.5.pom
+Progress (1): 1.8 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-project/2.0.5/maven-project-2.0.5.pom (1.8 kB at 4.6 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven/2.0.5/maven-2.0.5.pom
+Progress (1): 4.1 kB
+Progress (1): 5.7 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven/2.0.5/maven-2.0.5.pom (5.7 kB at 15 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-settings/2.0.5/maven-settings-2.0.5.pom
+Progress (1): 1.7 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-settings/2.0.5/maven-settings-2.0.5.pom (1.7 kB at 4.2 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-model/2.0.5/maven-model-2.0.5.pom
+Progress (1): 2.7 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-model/2.0.5/maven-model-2.0.5.pom (2.7 kB at 6.9 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-profile/2.0.5/maven-profile-2.0.5.pom
+Progress (1): 1.7 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-profile/2.0.5/maven-profile-2.0.5.pom (1.7 kB at 4.1 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-artifact-manager/2.0.5/maven-artifact-manager-2.0.5.pom
+Progress (1): 1.8 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-artifact-manager/2.0.5/maven-artifact-manager-2.0.5.pom (1.8 kB at 4.5 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-repository-metadata/2.0.5/maven-repository-metadata-2.0.5.pom
+Progress (1): 1.5 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-repository-metadata/2.0.5/maven-repository-metadata-2.0.5.pom (1.5 kB at 3.5 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-artifact/2.0.5/maven-artifact-2.0.5.pom
+Progress (1): 727 B
+                   
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-artifact/2.0.5/maven-artifact-2.0.5.pom (727 B at 1.8 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/shared/maven-invoker/2.0.11/maven-invoker-2.0.11.pom
+Progress (1): 4.1 kB
+Progress (1): 5.1 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/shared/maven-invoker/2.0.11/maven-invoker-2.0.11.pom (5.1 kB at 13 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/reporting/maven-reporting-impl/2.0.5/maven-reporting-impl-2.0.5.jar
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/shared/maven-doxia-tools/1.0.2/maven-doxia-tools-1.0.2.jar
+Downloading from central: https://repo.maven.apache.org/maven2/commons-validator/commons-validator/1.2.0/commons-validator-1.2.0.jar
+Downloading from central: https://repo.maven.apache.org/maven2/commons-digester/commons-digester/1.6/commons-digester-1.6.jar
+Downloading from central: https://repo.maven.apache.org/maven2/commons-logging/commons-logging/1.0.4/commons-logging-1.0.4.jar
+Progress (1): 3.8/21 kB
+Progress (1): 7.9/21 kB
+Progress (1): 12/21 kB 
+Progress (1): 16/21 kB
+Progress (1): 20/21 kB
+Progress (1): 21 kB   
+                   
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/reporting/maven-reporting-impl/2.0.5/maven-reporting-impl-2.0.5.jar (21 kB at 51 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/xml-apis/xml-apis/1.0.b2/xml-apis-1.0.b2.jar
+Downloaded from central: https://repo.maven.apache.org/maven2/commons-logging/commons-logging/1.0.4/commons-logging-1.0.4.jar (0 B at 0 B/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-archiver/2.3/plexus-archiver-2.3.jar
+Progress (1): 2.3/41 kB
+Progress (1): 5.0/41 kB
+Progress (1): 7.7/41 kB
+Progress (1): 10/41 kB 
+Progress (1): 13/41 kB
+Progress (1): 16/41 kB
+Progress (1): 18/41 kB
+Progress (1): 21/41 kB
+Progress (1): 24/41 kB
+Progress (1): 27/41 kB
+Progress (1): 29/41 kB
+Progress (1): 32/41 kB
+Progress (1): 35/41 kB
+Progress (1): 38/41 kB
+Progress (1): 40/41 kB
+Progress (1): 41 kB   
+Progress (2): 41 kB | 2.3/91 kB
+Progress (2): 41 kB | 5.0/91 kB
+Progress (3): 41 kB | 5.0/91 kB | 2.3/168 kB
+Progress (3): 41 kB | 7.7/91 kB | 2.3/168 kB
+Progress (3): 41 kB | 10/91 kB | 2.3/168 kB 
+Progress (3): 41 kB | 10/91 kB | 5.0/168 kB
+Progress (3): 41 kB | 13/91 kB | 5.0/168 kB
+Progress (3): 41 kB | 13/91 kB | 7.7/168 kB
+Progress (3): 41 kB | 16/91 kB | 7.7/168 kB
+Progress (3): 41 kB | 16/91 kB | 10/168 kB 
+Progress (3): 41 kB | 19/91 kB | 10/168 kB
+Progress (3): 41 kB | 19/91 kB | 13/168 kB
+Progress (3): 41 kB | 19/91 kB | 16/168 kB
+Progress (3): 41 kB | 21/91 kB | 16/168 kB
+Progress (3): 41 kB | 21/91 kB | 19/168 kB
+Progress (3): 41 kB | 24/91 kB | 19/168 kB
+Progress (3): 41 kB | 24/91 kB | 21/168 kB
+Progress (3): 41 kB | 27/91 kB | 21/168 kB
+Progress (3): 41 kB | 27/91 kB | 24/168 kB
+Progress (3): 41 kB | 30/91 kB | 24/168 kB
+Progress (3): 41 kB | 30/91 kB | 27/168 kB
+Progress (3): 41 kB | 32/91 kB | 27/168 kB
+Progress (3): 41 kB | 32/91 kB | 30/168 kB
+Progress (3): 41 kB | 35/91 kB | 30/168 kB
+Progress (3): 41 kB | 38/91 kB | 30/168 kB
+Progress (3): 41 kB | 38/91 kB | 32/168 kB
+Progress (3): 41 kB | 41/91 kB | 32/168 kB
+Progress (3): 41 kB | 41/91 kB | 35/168 kB
+Progress (3): 41 kB | 43/91 kB | 35/168 kB
+Progress (3): 41 kB | 43/91 kB | 38/168 kB
+Progress (3): 41 kB | 46/91 kB | 38/168 kB
+Progress (3): 41 kB | 46/91 kB | 41/168 kB
+Progress (3): 41 kB | 46/91 kB | 43/168 kB
+Progress (3): 41 kB | 49/91 kB | 43/168 kB
+Progress (3): 41 kB | 49/91 kB | 46/168 kB
+Progress (3): 41 kB | 49/91 kB | 49/168 kB
+Progress (3): 41 kB | 49/91 kB | 52/168 kB
+Progress (3): 41 kB | 49/91 kB | 54/168 kB
+Progress (3): 41 kB | 52/91 kB | 54/168 kB
+Progress (3): 41 kB | 54/91 kB | 54/168 kB
+Progress (3): 41 kB | 54/91 kB | 58/168 kB
+Progress (3): 41 kB | 58/91 kB | 58/168 kB
+                                          
+Downloaded from central: https://repo.maven.apache.org/maven2/xml-apis/xml-apis/1.0.b2/xml-apis-1.0.b2.jar (0 B at 0 B/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/3.0.9/plexus-utils-3.0.9.jar
+Progress (3): 41 kB | 58/91 kB | 62/168 kB
+Progress (3): 41 kB | 62/91 kB | 62/168 kB
+Progress (3): 41 kB | 62/91 kB | 67/168 kB
+Progress (3): 41 kB | 67/91 kB | 67/168 kB
+Progress (3): 41 kB | 67/91 kB | 71/168 kB
+Progress (3): 41 kB | 71/91 kB | 71/168 kB
+Progress (3): 41 kB | 71/91 kB | 75/168 kB
+Progress (3): 41 kB | 75/91 kB | 75/168 kB
+Progress (3): 41 kB | 75/91 kB | 79/168 kB
+Progress (3): 41 kB | 79/91 kB | 79/168 kB
+Progress (3): 41 kB | 79/91 kB | 81/168 kB
+Progress (3): 41 kB | 81/91 kB | 81/168 kB
+Progress (3): 41 kB | 81/91 kB | 85/168 kB
+Progress (3): 41 kB | 85/91 kB | 85/168 kB
+Progress (3): 41 kB | 85/91 kB | 89/168 kB
+Progress (4): 41 kB | 85/91 kB | 89/168 kB | 2.3/186 kB
+Progress (4): 41 kB | 89/91 kB | 89/168 kB | 2.3/186 kB
+Progress (4): 41 kB | 89/91 kB | 93/168 kB | 2.3/186 kB
+Progress (4): 41 kB | 91 kB | 93/168 kB | 2.3/186 kB   
+Progress (4): 41 kB | 91 kB | 97/168 kB | 2.3/186 kB
+Progress (4): 41 kB | 91 kB | 97/168 kB | 5.0/186 kB
+Progress (4): 41 kB | 91 kB | 102/168 kB | 5.0/186 kB
+Progress (4): 41 kB | 91 kB | 102/168 kB | 7.7/186 kB
+Progress (4): 41 kB | 91 kB | 106/168 kB | 7.7/186 kB
+Progress (4): 41 kB | 91 kB | 106/168 kB | 10/186 kB 
+Progress (4): 41 kB | 91 kB | 110/168 kB | 10/186 kB
+Progress (4): 41 kB | 91 kB | 110/168 kB | 13/186 kB
+Progress (4): 41 kB | 91 kB | 114/168 kB | 13/186 kB
+Progress (4): 41 kB | 91 kB | 114/168 kB | 16/186 kB
+Progress (4): 41 kB | 91 kB | 118/168 kB | 16/186 kB
+                                                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/shared/maven-doxia-tools/1.0.2/maven-doxia-tools-1.0.2.jar (41 kB at 53 kB/s)
+Progress (3): 91 kB | 122/168 kB | 16/186 kB
+Progress (3): 91 kB | 122/168 kB | 19/186 kB
+                                            
+Downloading from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-io/2.0.6/plexus-io-2.0.6.jar
+Progress (3): 91 kB | 126/168 kB | 19/186 kB
+Progress (3): 91 kB | 126/168 kB | 21/186 kB
+Progress (3): 91 kB | 126/168 kB | 24/186 kB
+Progress (3): 91 kB | 126/168 kB | 27/186 kB
+Progress (3): 91 kB | 126/168 kB | 30/186 kB
+Progress (3): 91 kB | 126/168 kB | 32/186 kB
+Progress (3): 91 kB | 126/168 kB | 35/186 kB
+Progress (3): 91 kB | 126/168 kB | 38/186 kB
+Progress (3): 91 kB | 126/168 kB | 41/186 kB
+Progress (3): 91 kB | 126/168 kB | 43/186 kB
+Progress (3): 91 kB | 126/168 kB | 46/186 kB
+Progress (3): 91 kB | 126/168 kB | 49/186 kB
+Progress (3): 91 kB | 126/168 kB | 52/186 kB
+Progress (3): 91 kB | 126/168 kB | 54/186 kB
+Progress (3): 91 kB | 126/168 kB | 58/186 kB
+Progress (3): 91 kB | 126/168 kB | 62/186 kB
+Progress (4): 91 kB | 126/168 kB | 62/186 kB | 3.8/232 kB
+Progress (4): 91 kB | 126/168 kB | 62/186 kB | 7.9/232 kB
+Progress (4): 91 kB | 126/168 kB | 62/186 kB | 12/232 kB 
+Progress (4): 91 kB | 126/168 kB | 62/186 kB | 16/232 kB
+Progress (4): 91 kB | 126/168 kB | 62/186 kB | 20/232 kB
+Progress (4): 91 kB | 126/168 kB | 62/186 kB | 24/232 kB
+Progress (4): 91 kB | 126/168 kB | 62/186 kB | 28/232 kB
+Progress (4): 91 kB | 126/168 kB | 62/186 kB | 32/232 kB
+Progress (4): 91 kB | 126/168 kB | 62/186 kB | 37/232 kB
+Progress (4): 91 kB | 126/168 kB | 62/186 kB | 41/232 kB
+Progress (4): 91 kB | 126/168 kB | 62/186 kB | 45/232 kB
+Progress (4): 91 kB | 126/168 kB | 62/186 kB | 49/232 kB
+Progress (4): 91 kB | 130/168 kB | 62/186 kB | 49/232 kB
+Progress (4): 91 kB | 130/168 kB | 67/186 kB | 49/232 kB
+Progress (4): 91 kB | 130/168 kB | 71/186 kB | 49/232 kB
+Progress (4): 91 kB | 134/168 kB | 71/186 kB | 49/232 kB
+Progress (4): 91 kB | 138/168 kB | 71/186 kB | 49/232 kB
+Progress (4): 91 kB | 138/168 kB | 75/186 kB | 49/232 kB
+Progress (4): 91 kB | 142/168 kB | 75/186 kB | 49/232 kB
+Progress (4): 91 kB | 142/168 kB | 79/186 kB | 49/232 kB
+Progress (4): 91 kB | 147/168 kB | 79/186 kB | 49/232 kB
+Progress (4): 91 kB | 149/168 kB | 79/186 kB | 49/232 kB
+Progress (4): 91 kB | 153/168 kB | 79/186 kB | 49/232 kB
+Progress (4): 91 kB | 153/168 kB | 83/186 kB | 49/232 kB
+Progress (4): 91 kB | 153/168 kB | 87/186 kB | 49/232 kB
+Progress (4): 91 kB | 153/168 kB | 91/186 kB | 49/232 kB
+Progress (4): 91 kB | 157/168 kB | 91/186 kB | 49/232 kB
+Progress (4): 91 kB | 157/168 kB | 95/186 kB | 49/232 kB
+Progress (4): 91 kB | 161/168 kB | 95/186 kB | 49/232 kB
+Progress (4): 91 kB | 161/168 kB | 99/186 kB | 49/232 kB
+Progress (4): 91 kB | 165/168 kB | 99/186 kB | 49/232 kB
+Progress (4): 91 kB | 168 kB | 99/186 kB | 49/232 kB    
+Progress (4): 91 kB | 168 kB | 103/186 kB | 49/232 kB
+Progress (4): 91 kB | 168 kB | 108/186 kB | 49/232 kB
+Progress (4): 91 kB | 168 kB | 112/186 kB | 49/232 kB
+Progress (4): 91 kB | 168 kB | 116/186 kB | 49/232 kB
+Progress (4): 91 kB | 168 kB | 120/186 kB | 49/232 kB
+Progress (4): 91 kB | 168 kB | 122/186 kB | 49/232 kB
+Progress (4): 91 kB | 168 kB | 126/186 kB | 49/232 kB
+Progress (4): 91 kB | 168 kB | 126/186 kB | 53/232 kB
+Progress (5): 91 kB | 168 kB | 126/186 kB | 53/232 kB | 2.3/58 kB
+Progress (5): 91 kB | 168 kB | 126/186 kB | 57/232 kB | 2.3/58 kB
+Progress (5): 91 kB | 168 kB | 126/186 kB | 61/232 kB | 2.3/58 kB
+Progress (5): 91 kB | 168 kB | 126/186 kB | 65/232 kB | 2.3/58 kB
+Progress (5): 91 kB | 168 kB | 126/186 kB | 65/232 kB | 5.0/58 kB
+Progress (5): 91 kB | 168 kB | 126/186 kB | 65/232 kB | 7.7/58 kB
+                                                                 
+Downloaded from central: https://repo.maven.apache.org/maven2/commons-validator/commons-validator/1.2.0/commons-validator-1.2.0.jar (91 kB at 93 kB/s)
+Progress (4): 168 kB | 126/186 kB | 65/232 kB | 10/58 kB
+                                                        
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/shared/maven-dependency-analyzer/1.4/maven-dependency-analyzer-1.4.jar
+Progress (4): 168 kB | 126/186 kB | 65/232 kB | 15/58 kB
+Progress (4): 168 kB | 126/186 kB | 65/232 kB | 19/58 kB
+Progress (4): 168 kB | 126/186 kB | 65/232 kB | 23/58 kB
+Progress (4): 168 kB | 126/186 kB | 65/232 kB | 27/58 kB
+Progress (4): 168 kB | 126/186 kB | 69/232 kB | 27/58 kB
+Progress (4): 168 kB | 126/186 kB | 69/232 kB | 31/58 kB
+Progress (4): 168 kB | 126/186 kB | 73/232 kB | 31/58 kB
+Progress (4): 168 kB | 126/186 kB | 77/232 kB | 31/58 kB
+Progress (4): 168 kB | 126/186 kB | 77/232 kB | 35/58 kB
+Progress (4): 168 kB | 126/186 kB | 82/232 kB | 35/58 kB
+Progress (4): 168 kB | 126/186 kB | 82/232 kB | 37/58 kB
+Progress (4): 168 kB | 126/186 kB | 82/232 kB | 41/58 kB
+Progress (4): 168 kB | 126/186 kB | 82/232 kB | 45/58 kB
+Progress (4): 168 kB | 126/186 kB | 82/232 kB | 50/58 kB
+Progress (4): 168 kB | 126/186 kB | 82/232 kB | 54/58 kB
+Progress (4): 168 kB | 126/186 kB | 82/232 kB | 58 kB   
+Progress (4): 168 kB | 126/186 kB | 86/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 90/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 94/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 98/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 102/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 106/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 110/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 114/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 118/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 123/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 127/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 131/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 135/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 139/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 143/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 147/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 151/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 155/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 159/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 164/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 168/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 172/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 176/232 kB | 58 kB
+Progress (4): 168 kB | 126/186 kB | 180/232 kB | 58 kB
+Progress (4): 168 kB | 130/186 kB | 180/232 kB | 58 kB
+Progress (4): 168 kB | 134/186 kB | 180/232 kB | 58 kB
+Progress (4): 168 kB | 138/186 kB | 180/232 kB | 58 kB
+Progress (4): 168 kB | 142/186 kB | 180/232 kB | 58 kB
+Progress (4): 168 kB | 147/186 kB | 180/232 kB | 58 kB
+Progress (4): 168 kB | 151/186 kB | 180/232 kB | 58 kB
+Progress (4): 168 kB | 155/186 kB | 180/232 kB | 58 kB
+Progress (4): 168 kB | 159/186 kB | 180/232 kB | 58 kB
+Progress (4): 168 kB | 163/186 kB | 180/232 kB | 58 kB
+Progress (4): 168 kB | 167/186 kB | 180/232 kB | 58 kB
+Progress (4): 168 kB | 171/186 kB | 180/232 kB | 58 kB
+Progress (4): 168 kB | 175/186 kB | 180/232 kB | 58 kB
+Progress (4): 168 kB | 179/186 kB | 180/232 kB | 58 kB
+Progress (4): 168 kB | 183/186 kB | 180/232 kB | 58 kB
+Progress (4): 168 kB | 186/186 kB | 180/232 kB | 58 kB
+Progress (4): 168 kB | 186 kB | 180/232 kB | 58 kB    
+Progress (4): 168 kB | 186 kB | 184/232 kB | 58 kB
+Progress (4): 168 kB | 186 kB | 188/232 kB | 58 kB
+Progress (4): 168 kB | 186 kB | 192/232 kB | 58 kB
+Progress (4): 168 kB | 186 kB | 196/232 kB | 58 kB
+Progress (4): 168 kB | 186 kB | 200/232 kB | 58 kB
+Progress (4): 168 kB | 186 kB | 204/232 kB | 58 kB
+Progress (4): 168 kB | 186 kB | 209/232 kB | 58 kB
+Progress (4): 168 kB | 186 kB | 213/232 kB | 58 kB
+                                                  
+Downloaded from central: https://repo.maven.apache.org/maven2/commons-digester/commons-digester/1.6/commons-digester-1.6.jar (168 kB at 145 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/shared/maven-invoker/2.0.11/maven-invoker-2.0.11.jar
+Progress (3): 186 kB | 217/232 kB | 58 kB
+Progress (3): 186 kB | 221/232 kB | 58 kB
+Progress (3): 186 kB | 225/232 kB | 58 kB
+Progress (3): 186 kB | 229/232 kB | 58 kB
+Progress (3): 186 kB | 232 kB | 58 kB    
+                                     
+Downloaded from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-io/2.0.6/plexus-io-2.0.6.jar (58 kB at 49 kB/s)
+Progress (3): 186 kB | 232 kB | 3.8/27 kB
+Progress (3): 186 kB | 232 kB | 7.9/27 kB
+Progress (3): 186 kB | 232 kB | 12/27 kB 
+Progress (3): 186 kB | 232 kB | 16/27 kB
+Progress (3): 186 kB | 232 kB | 20/27 kB
+Progress (3): 186 kB | 232 kB | 24/27 kB
+Progress (3): 186 kB | 232 kB | 27 kB   
+                                     
+Downloaded from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-archiver/2.3/plexus-archiver-2.3.jar (186 kB at 140 kB/s)
+Progress (3): 232 kB | 27 kB | 3.4/29 kB
+Progress (3): 232 kB | 27 kB | 7.5/29 kB
+Progress (3): 232 kB | 27 kB | 12/29 kB 
+Progress (3): 232 kB | 27 kB | 16/29 kB
+Progress (3): 232 kB | 27 kB | 20/29 kB
+Progress (3): 232 kB | 27 kB | 24/29 kB
+Progress (3): 232 kB | 27 kB | 28/29 kB
+Progress (3): 232 kB | 27 kB | 29 kB   
+                                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/3.0.9/plexus-utils-3.0.9.jar (232 kB at 170 kB/s)
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/shared/maven-dependency-analyzer/1.4/maven-dependency-analyzer-1.4.jar (27 kB at 20 kB/s)
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/shared/maven-invoker/2.0.11/maven-invoker-2.0.11.jar (29 kB at 19 kB/s)
+[INFO] 
+[INFO] ------------------< org.flowable:flowable-bpmn-model >------------------
+[INFO] Building Flowable - BPMN Model 6.8.2                              [2/56]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-dependency-plugin:2.8:tree (default-cli) @ flowable-bpmn-model ---
+[INFO] 
+[INFO] --------------< org.flowable:flowable-process-validation >--------------
+[INFO] Building Flowable - Process Validation 6.8.2                      [3/56]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Flowable 6.8.2:
+[INFO] 
+[INFO] Flowable ........................................... SUCCESS [ 10.330 s]
+[INFO] Flowable - BPMN Model .............................. SUCCESS [  0.028 s]
+[INFO] Flowable - Process Validation ...................... FAILURE [  0.006 s]
+[INFO] Flowable - BPMN Layout ............................. SKIPPED
+[INFO] Flowable - Image Generator ......................... SKIPPED
+[INFO] Flowable - Engine Common API ....................... SKIPPED
+[INFO] Flowable - Variable Service API .................... SKIPPED
+[INFO] Flowable - Event Registry Model .................... SKIPPED
+[INFO] Flowable - Event Registry API ...................... SKIPPED
+[INFO] Flowable - Engine Common ........................... SKIPPED
+[INFO] Flowable - BPMN Converter .......................... SKIPPED
+[INFO] Flowable - Entity Link Service API ................. SKIPPED
+[INFO] Flowable - Entity Link Service ..................... SKIPPED
+[INFO] Flowable - Variable Service ........................ SKIPPED
+[INFO] Flowable - Identity Link Service API ............... SKIPPED
+[INFO] Flowable - Identity Link Service ................... SKIPPED
+[INFO] flowable-event-registry-json-converter ............. SKIPPED
+[INFO] Flowable - Event Subscription Service API .......... SKIPPED
+[INFO] Flowable - Event Registry .......................... SKIPPED
+[INFO] flowable-event-registry-configurator ............... SKIPPED
+[INFO] Flowable - Event Subscription Service .............. SKIPPED
+[INFO] Flowable - Task Service API ........................ SKIPPED
+[INFO] Flowable - IDM API ................................. SKIPPED
+[INFO] Flowable - Task Service ............................ SKIPPED
+[INFO] Flowable - Job Service API ......................... SKIPPED
+[INFO] Flowable - Job Service ............................. SKIPPED
+[INFO] Flowable Job Spring Service ........................ SKIPPED
+[INFO] Flowable - Batch Service API ....................... SKIPPED
+[INFO] Flowable - Batch Service ........................... SKIPPED
+[INFO] Flowable - IDM Engine .............................. SKIPPED
+[INFO] flowable-idm-engine-configurator ................... SKIPPED
+[INFO] Flowable - Form API ................................ SKIPPED
+[INFO] Flowable - Form Model .............................. SKIPPED
+[INFO] flowable-form-json-converter ....................... SKIPPED
+[INFO] Flowable - Form Engine ............................. SKIPPED
+[INFO] Flowable - CMMN Model .............................. SKIPPED
+[INFO] Flowable - DMN Model ............................... SKIPPED
+[INFO] Flowable - DMN API ................................. SKIPPED
+[INFO] Flowable - CMMN API ................................ SKIPPED
+[INFO] Flowable - Content API ............................. SKIPPED
+[INFO] Flowable - HTTP Common ............................. SKIPPED
+[INFO] Flowable - Engine .................................. SKIPPED
+[INFO] Flowable - Form Engine Configurator ................ SKIPPED
+[INFO] Flowable - DMN JSON Converter ...................... SKIPPED
+[INFO] Flowable - DMN XML Converter ....................... SKIPPED
+[INFO] Flowable - DMN Image Generator ..................... SKIPPED
+[INFO] Flowable - DMN Engine .............................. SKIPPED
+[INFO] Flowable - CMMN Image Generator .................... SKIPPED
+[INFO] Flowable - CMMN Converter .......................... SKIPPED
+[INFO] Flowable - Case Validation ......................... SKIPPED
+[INFO] Flowable - CMMN Engine ............................. SKIPPED
+[INFO] Flowable - CMMN Engine Configurator ................ SKIPPED
+[INFO] Flowable - Dmn Engine Configurator ................. SKIPPED
+[INFO] Flowable - App Engine API .......................... SKIPPED
+[INFO] Flowable - App Engine .............................. SKIPPED
+[INFO] flowable-spring-security ........................... SKIPPED
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  11.519 s
+[INFO] Finished at: 2026-01-16T17:02:19+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal on project flowable-process-validation: Could not resolve dependencies for project org.flowable:flowable-process-validation:jar:6.8.2: org.flowable:flowable-bpmn-model:jar:6.8.2 was not found in https://repo.maven.apache.org/maven2 during a previous attempt. This failure was cached in the local repository and resolution is not reattempted until the update interval of central has elapsed or updates are forced -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/DependencyResolutionException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :flowable-process-validation

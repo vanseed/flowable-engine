@@ -141,7 +141,7 @@ public class IdmEngineAutoConfigurationTest {
                 assertThatThrownBy(() -> flowablePasswordEncoder.isMatches("test", "test", null))
                     .as("encoder matches password")
                     .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessage("There is no PasswordEncoder mapped for the id \"null\"");
+                    .hasMessageContaining("password encoding prefix");
             });
     }
 

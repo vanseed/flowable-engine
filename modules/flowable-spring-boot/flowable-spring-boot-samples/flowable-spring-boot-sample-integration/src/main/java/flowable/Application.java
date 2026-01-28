@@ -25,8 +25,6 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.integration.dsl.IntegrationFlow;
-import org.springframework.integration.dsl.IntegrationFlows;
-import org.springframework.integration.handler.GenericHandler;
 import org.springframework.messaging.MessageHeaders;
 import org.springframework.messaging.support.MessageBuilder;
 
@@ -67,17 +65,14 @@ public class Application {
 
     @Bean
     IntegrationFlow inboundProcess(FlowableInboundGateway inboundGateway) {
-        return IntegrationFlows
+        return IntegrationFlow
                 .from(inboundGateway)
-                .handle(new GenericHandler<DelegateExecution>() {
-                    @Override
-                    public Object handle(DelegateExecution execution, MessageHeaders headers) {
-                        return MessageBuilder.withPayload(execution)
-                                .setHeader("projectId", "2143243")
-                                .setHeader("orderId", "246")
-                                .copyHeaders(headers).build();
-                    }
-                })
+                .handle(DelegateExecution.class, (execution, headers) -> 
+                    MessageBuilder.withPayload(execution)
+                            .setHeader("projectId", "2143243")
+                            .setHeader("orderId", "246")
+                            .copyHeaders(headers).build()
+                )
                 .get();
     }
 

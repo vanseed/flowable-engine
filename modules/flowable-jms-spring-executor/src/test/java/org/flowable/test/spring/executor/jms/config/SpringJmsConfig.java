@@ -1,9 +1,9 @@
 /* Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -12,11 +12,12 @@
  */
 package org.flowable.test.spring.executor.jms.config;
 
-import javax.jms.ConnectionFactory;
+import jakarta.jms.ConnectionFactory;
 import javax.sql.DataSource;
 
-import org.apache.activemq.ActiveMQConnectionFactory;
-import org.apache.activemq.command.ActiveMQQueue;
+import org.apache.activemq.artemis.core.config.impl.ConfigurationImpl;
+import org.apache.activemq.artemis.core.server.embedded.EmbeddedActiveMQ;
+import org.apache.activemq.artemis.jms.client.ActiveMQConnectionFactory;
 import org.flowable.common.engine.impl.interceptor.EngineConfigurationConstants;
 import org.flowable.engine.ProcessEngine;
 import org.flowable.engine.ProcessEngineConfiguration;
@@ -100,19 +101,28 @@ public class SpringJmsConfig {
         return jobManager;
     }
 
+    @Bean(initMethod = "start", destroyMethod = "stop")
+    public EmbeddedActiveMQ embeddedActiveMQ() throws Exception {
+        ConfigurationImpl config = new ConfigurationImpl();
+        config.addAcceptorConfiguration("in-vm", "vm://0");
+        config.setSecurityEnabled(false);
+        config.setPersistenceEnabled(false);
+
+        EmbeddedActiveMQ server = new EmbeddedActiveMQ();
+        server.setConfiguration(config);
+        return server;
+    }
+
     @Bean
-    public ConnectionFactory connectionFactory() {
-        ActiveMQConnectionFactory activeMQConnectionFactory = new ActiveMQConnectionFactory("vm://localhost?broker.persistent=false");
-        activeMQConnectionFactory.setUseAsyncSend(true);
-        activeMQConnectionFactory.setAlwaysSessionAsync(true);
-        activeMQConnectionFactory.setStatsEnabled(true);
+    public ConnectionFactory connectionFactory(EmbeddedActiveMQ embeddedActiveMQ) {
+        ActiveMQConnectionFactory activeMQConnectionFactory = new ActiveMQConnectionFactory("vm://0");
         return new CachingConnectionFactory(activeMQConnectionFactory);
     }
 
     @Bean
     public JmsTemplate jmsTemplate(ConnectionFactory connectionFactory) {
         JmsTemplate jmsTemplate = new JmsTemplate();
-        jmsTemplate.setDefaultDestination(new ActiveMQQueue("flowable-jobs"));
+        jmsTemplate.setDefaultDestinationName("flowable-jobs");
         jmsTemplate.setConnectionFactory(connectionFactory);
         return jmsTemplate;
     }

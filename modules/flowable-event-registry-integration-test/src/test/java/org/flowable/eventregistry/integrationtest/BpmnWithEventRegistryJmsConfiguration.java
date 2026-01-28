@@ -14,9 +14,11 @@ package org.flowable.eventregistry.integrationtest;
 
 import java.time.Duration;
 
-import javax.jms.ConnectionFactory;
+import jakarta.jms.ConnectionFactory;
 
-import org.apache.activemq.ActiveMQConnectionFactory;
+import org.apache.activemq.artemis.core.config.impl.ConfigurationImpl;
+import org.apache.activemq.artemis.core.server.embedded.EmbeddedActiveMQ;
+import org.apache.activemq.artemis.jms.client.ActiveMQConnectionFactory;
 import org.flowable.eventregistry.spring.jms.JmsChannelModelProcessor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -34,6 +36,18 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @Import(BpmnWithEventRegistryTestConfiguration.class)
 @EnableJms
 public class BpmnWithEventRegistryJmsConfiguration {
+
+    @Bean(initMethod = "start", destroyMethod = "stop")
+    public EmbeddedActiveMQ embeddedActiveMQ() throws Exception {
+        ConfigurationImpl config = new ConfigurationImpl();
+        config.addAcceptorConfiguration("in-vm", "vm://0");
+        config.setSecurityEnabled(false);
+        config.setPersistenceEnabled(false);
+
+        EmbeddedActiveMQ server = new EmbeddedActiveMQ();
+        server.setConfiguration(config);
+        return server;
+    }
 
     @Bean
     public DefaultJmsListenerContainerFactory jmsListenerContainerFactory(ConnectionFactory connectionFactory) {
@@ -59,14 +73,11 @@ public class BpmnWithEventRegistryJmsConfiguration {
     }
 
     @Bean
-    public CachingConnectionFactory cachingJmsConnectionFactory() {
-        // configuration properties are Spring Boot defaults
-        ActiveMQConnectionFactory activeMQConnectionFactory = new ActiveMQConnectionFactory("vm://localhost?broker.persistent=false");
-        activeMQConnectionFactory.setCloseTimeout((int) Duration.ofSeconds(15).toMillis());
-        activeMQConnectionFactory.setNonBlockingRedelivery(false);
-        activeMQConnectionFactory.setSendTimeout(0); // wait forever
+    public CachingConnectionFactory cachingJmsConnectionFactory(EmbeddedActiveMQ embeddedActiveMQ) {
+        // Use Artemis in-vm connector
+        ActiveMQConnectionFactory connectionFactory = new ActiveMQConnectionFactory("vm://0");
 
-        CachingConnectionFactory cachingConnectionFactory = new CachingConnectionFactory(activeMQConnectionFactory);
+        CachingConnectionFactory cachingConnectionFactory = new CachingConnectionFactory(connectionFactory);
         cachingConnectionFactory.setCacheConsumers(false);
         cachingConnectionFactory.setCacheProducers(true);
         cachingConnectionFactory.setSessionCacheSize(1);
@@ -75,9 +86,9 @@ public class BpmnWithEventRegistryJmsConfiguration {
     }
 
     @Bean
-    public JmsChannelModelProcessor jmsChannelDefinitionProcessor(JmsListenerEndpointRegistry endpointRegistry, 
+    public JmsChannelModelProcessor jmsChannelDefinitionProcessor(JmsListenerEndpointRegistry endpointRegistry,
             JmsOperations jmsOperations, ObjectMapper objectMapper) {
-        
+
         JmsChannelModelProcessor jmsChannelDeployer = new JmsChannelModelProcessor(objectMapper);
         jmsChannelDeployer.setEndpointRegistry(endpointRegistry);
         jmsChannelDeployer.setJmsOperations(jmsOperations);

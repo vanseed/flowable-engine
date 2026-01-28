@@ -9,8 +9,8 @@
 	<parent>
 		<groupId>org.flowable</groupId>
 		<artifactId>flowable-root</artifactId>
-		<relativePath>../..</relativePath>
-		<version>6.8.1</version>
+		<relativePath>../../pom.xml</relativePath>
+		<version>6.8.2</version>
 	</parent>
 
 	<dependencies>
@@ -22,7 +22,7 @@
 			 <exclusion>
 			   <!-- Can't get the shaded jar to work otherwise due to the signed activation jar -->
 			   <groupId>org.apache.commons</groupId>
-			   <artifactId>commons-email</artifactId>
+			   <artifactId>commons-email2-jakarta</artifactId>
 			 </exclusion>
 			</exclusions>
 		</dependency>
@@ -60,7 +60,7 @@
 		</dependency>
 		<dependency>
 			<groupId>org.slf4j</groupId>
-			<artifactId>slf4j-log4j12</artifactId>
+			<artifactId>slf4j-reload4j</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.reflections</groupId>

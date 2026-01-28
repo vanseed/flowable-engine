@@ -25,7 +25,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.stereotype.Service;
 
 import com.google.common.cache.LoadingCache;
 
@@ -38,7 +37,6 @@ import com.google.common.cache.LoadingCache;
  * @author Joram Barrez
  * @author Filip Hrisafov
  */
-@Service
 public class IdmIdentityServiceUserCacheImpl extends BaseUserCache {
 
     protected FlowableLdapProperties ldapProperties;

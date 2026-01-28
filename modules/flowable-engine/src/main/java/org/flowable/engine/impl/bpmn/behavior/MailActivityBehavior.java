@@ -27,15 +27,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import javax.activation.DataSource;
+import jakarta.activation.DataSource;
 import javax.naming.NamingException;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.mail.Email;
-import org.apache.commons.mail.EmailException;
-import org.apache.commons.mail.HtmlEmail;
-import org.apache.commons.mail.MultiPartEmail;
-import org.apache.commons.mail.SimpleEmail;
+import org.apache.commons.mail2.core.EmailException;
+import org.apache.commons.mail2.jakarta.Email;
+import org.apache.commons.mail2.jakarta.HtmlEmail;
+import org.apache.commons.mail2.jakarta.MultiPartEmail;
+import org.apache.commons.mail2.jakarta.SimpleEmail;
 import org.flowable.bpmn.model.FlowElement;
 import org.flowable.bpmn.model.ServiceTask;
 import org.flowable.common.engine.api.FlowableException;
@@ -216,12 +216,10 @@ public class MailActivityBehavior extends AbstractBpmnActivityBehavior {
             newTo = forceTo;
         }
         if (!newTo.isEmpty()) {
-            for (String t : newTo) {
-                try {
-                    email.addTo(t);
-                } catch (EmailException e) {
-                    throw new FlowableException("Could not add " + t + " as recipient", e);
-                }
+            try {
+                email.addTo(newTo.toArray(new String[0]));
+            } catch (EmailException e) {
+                throw new FlowableException("Could not add recipients: " + newTo, e);
             }
         } else {
             throw new FlowableException("No recipient could be found for sending email");
@@ -265,12 +263,10 @@ public class MailActivityBehavior extends AbstractBpmnActivityBehavior {
             newCc = forceTo;
         }
         if (!newCc.isEmpty()) {
-            for (String c : newCc) {
-                try {
-                    email.addCc(c);
-                } catch (EmailException e) {
-                    throw new FlowableException("Could not add " + c + " as cc recipient", e);
-                }
+            try {
+                email.addCc(newCc.toArray(new String[0]));
+            } catch (EmailException e) {
+                throw new FlowableException("Could not add cc recipients: " + newCc, e);
             }
         }
     }
@@ -285,12 +281,10 @@ public class MailActivityBehavior extends AbstractBpmnActivityBehavior {
             newBcc = forceTo;
         }
         if (!newBcc.isEmpty()) {
-            for (String b : newBcc) {
-                try {
-                    email.addBcc(b);
-                } catch (EmailException e) {
-                    throw new FlowableException("Could not add " + b + " as bcc recipient", e);
-                }
+            try {
+                email.addBcc(newBcc.toArray(new String[0]));
+            } catch (EmailException e) {
+                throw new FlowableException("Could not add bcc recipients: " + newBcc, e);
             }
         }
     }

@@ -12,12 +12,18 @@
  */
 package org.flowable.ui.idm.conf;
 
+import org.flowable.idm.api.IdmIdentityService;
 import org.flowable.spring.boot.FlowableSecurityAutoConfiguration;
+import org.flowable.ui.common.properties.FlowableCommonAppProperties;
 import org.flowable.ui.common.service.idm.RemoteIdmServiceImpl;
+import org.flowable.ui.common.service.idm.cache.UserCache;
 import org.flowable.ui.idm.properties.FlowableIdmAppProperties;
+import org.flowable.ui.idm.service.IdmIdentityServiceUserCacheImpl;
+import org.flowable.ui.idm.service.UserService;
 import org.flowable.ui.idm.servlet.ApiDispatcherServletConfiguration;
 import org.flowable.ui.idm.servlet.AppDispatcherServletConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.context.ApplicationContext;
@@ -84,6 +90,12 @@ public class ApplicationConfiguration {
                 registry.addViewController("/idm/").setViewName("forward:/idm/index.html");
             }
         };
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public UserCache idmUserCache(FlowableCommonAppProperties properties, IdmIdentityService identityService, UserService userService) {
+        return new IdmIdentityServiceUserCacheImpl(properties, identityService, userService);
     }
 
 

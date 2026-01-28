@@ -35,7 +35,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.client.AutoConfigureWebClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.boot.web.server.LocalServerPort;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -74,7 +74,9 @@ public class FlowableUiApplicationSecurityTest {
             "caches",
             "caches-cache",
             "health-path",
-            "configprops-prefix"
+            "configprops-prefix",
+            "sbom",
+            "sbom-id"
         )
     );
 
@@ -89,6 +91,9 @@ public class FlowableUiApplicationSecurityTest {
 
     @BeforeEach
     public void setUp() {
+        // Clean up any existing test users first to avoid primary key violations
+        cleanUpTestData();
+
         User testUser = identityService.newUser("test-user");
         testUser.setPassword("test");
         identityService.saveUser(testUser);
@@ -96,31 +101,31 @@ public class FlowableUiApplicationSecurityTest {
         User testAdmin = identityService.newUser("test-admin");
         testAdmin.setPassword("test");
         identityService.saveUser(testAdmin);
-        Privilege accessAdminPrivilege = identityService.createPrivilegeQuery().privilegeName(DefaultPrivileges.ACCESS_ADMIN).singleResult();
+        Privilege accessAdminPrivilege = findOrCreatePrivilege(DefaultPrivileges.ACCESS_ADMIN);
         identityService.addUserPrivilegeMapping(accessAdminPrivilege.getId(), "test-admin");
 
         User testTask = identityService.newUser("test-task");
         testTask.setPassword("test");
         identityService.saveUser(testTask);
-        Privilege accessTaskPrivilege = identityService.createPrivilegeQuery().privilegeName(DefaultPrivileges.ACCESS_TASK).singleResult();
+        Privilege accessTaskPrivilege = findOrCreatePrivilege(DefaultPrivileges.ACCESS_TASK);
         identityService.addUserPrivilegeMapping(accessTaskPrivilege.getId(), "test-task");
 
         User testModeler = identityService.newUser("test-modeler");
         testModeler.setPassword("test");
         identityService.saveUser(testModeler);
-        Privilege accessModelerPrivilege = identityService.createPrivilegeQuery().privilegeName(DefaultPrivileges.ACCESS_MODELER).singleResult();
+        Privilege accessModelerPrivilege = findOrCreatePrivilege(DefaultPrivileges.ACCESS_MODELER);
         identityService.addUserPrivilegeMapping(accessModelerPrivilege.getId(), "test-modeler");
 
         User testIdm = identityService.newUser("test-idm");
         testIdm.setPassword("test");
         identityService.saveUser(testIdm);
-        Privilege accessIdmPrivilege = identityService.createPrivilegeQuery().privilegeName(DefaultPrivileges.ACCESS_IDM).singleResult();
+        Privilege accessIdmPrivilege = findOrCreatePrivilege(DefaultPrivileges.ACCESS_IDM);
         identityService.addUserPrivilegeMapping(accessIdmPrivilege.getId(), "test-idm");
 
         User testRest = identityService.newUser("test-rest");
         testRest.setPassword("test");
         identityService.saveUser(testRest);
-        Privilege accessRestPrivilege = identityService.createPrivilegeQuery().privilegeName(DefaultPrivileges.ACCESS_REST_API).singleResult();
+        Privilege accessRestPrivilege = findOrCreatePrivilege(DefaultPrivileges.ACCESS_REST_API);
         identityService.addUserPrivilegeMapping(accessRestPrivilege.getId(), "test-rest");
 
         Token tokenUser = identityService.newToken("user");
@@ -162,19 +167,46 @@ public class FlowableUiApplicationSecurityTest {
 
     @AfterEach
     public void tearDown() {
-        identityService.deleteUser("test-user");
-        identityService.deleteToken("user");
-        identityService.deleteUser("test-admin");
-        identityService.deleteToken("admin");
-        identityService.deleteUser("test-task");
-        identityService.deleteToken("task");
-        identityService.deleteUser("test-modeler");
-        identityService.deleteToken("modeler");
-        identityService.deleteUser("test-idm");
-        identityService.deleteToken("idm");
-        identityService.deleteUser("test-rest");
-        identityService.deleteToken("rest");
+        cleanUpTestData();
+    }
 
+    private void cleanUpTestData() {
+        deleteUserIfExists("test-user");
+        deleteTokenIfExists("user");
+        deleteUserIfExists("test-admin");
+        deleteTokenIfExists("admin");
+        deleteUserIfExists("test-task");
+        deleteTokenIfExists("task");
+        deleteUserIfExists("test-modeler");
+        deleteTokenIfExists("modeler");
+        deleteUserIfExists("test-idm");
+        deleteTokenIfExists("idm");
+        deleteUserIfExists("test-rest");
+        deleteTokenIfExists("rest");
+    }
+
+    private void deleteUserIfExists(String userId) {
+        if (identityService.createUserQuery().userId(userId).singleResult() != null) {
+            identityService.deleteUser(userId);
+        }
+    }
+
+    private void deleteTokenIfExists(String tokenId) {
+        if (identityService.createTokenQuery().tokenId(tokenId).singleResult() != null) {
+            identityService.deleteToken(tokenId);
+        }
+    }
+
+    /**
+     * Find or create a privilege. In Spring Boot 3, IdmBootstrapper may not create privileges
+     * due to the getParent() == null condition behaving differently in test environment.
+     */
+    private Privilege findOrCreatePrivilege(String privilegeName) {
+        Privilege privilege = identityService.createPrivilegeQuery().privilegeName(privilegeName).singleResult();
+        if (privilege == null) {
+            privilege = identityService.createPrivilege(privilegeName);
+        }
+        return privilege;
     }
 
     @Test

@@ -19,10 +19,9 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.web.SecurityFilterChain;
 
 import com.unboundid.ldap.listener.InMemoryDirectoryServer;
 
@@ -36,21 +35,17 @@ public class SampleLdapApplication {
         SpringApplication.run(SampleLdapApplication.class, args);
     }
 
+    @Bean
     @Order(99)
-    @Configuration
-    class ApiWebSecurityConfigurationAdapter extends WebSecurityConfigurerAdapter {
-
-        @Override
-        protected void configure(HttpSecurity http) throws Exception {
-            http
-                .antMatcher("/process-api/**")
-                .authorizeRequests()
-                .antMatchers("/process-api/repository/**").hasAnyAuthority("repository-privilege")
-                .antMatchers("/process-api/management/**").hasAnyAuthority("management-privilege")
-                .anyRequest().authenticated()
-                .and()
-                .httpBasic();
-        }
+    public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http) throws Exception {
+        http
+            .securityMatcher("/process-api/**")
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/process-api/repository/**").hasAnyAuthority("repository-privilege")
+                .requestMatchers("/process-api/management/**").hasAnyAuthority("management-privilege")
+                .anyRequest().authenticated())
+            .httpBasic(httpBasic -> {});
+        return http.build();
     }
 
     @Bean

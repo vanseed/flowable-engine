@@ -10,8 +10,8 @@
     <parent>
         <groupId>org.flowable</groupId>
         <artifactId>flowable-root</artifactId>
-        <relativePath>../..</relativePath>
-        <version>6.8.1</version>
+        <relativePath>../../pom.xml</relativePath>
+        <version>6.8.2</version>
     </parent>
 
     <properties>
@@ -185,7 +185,7 @@
         </dependency>
         <dependency>
             <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-log4j12</artifactId>
+            <artifactId>slf4j-reload4j</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -195,8 +195,8 @@
         </dependency>
 
         <dependency>
-            <groupId>javax.servlet</groupId>
-            <artifactId>javax.servlet-api</artifactId>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
             <scope>provided</scope>
         </dependency>
 

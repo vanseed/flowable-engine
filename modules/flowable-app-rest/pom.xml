@@ -11,7 +11,7 @@
         <groupId>org.flowable</groupId>
         <artifactId>flowable-spring-boot</artifactId>
         <relativePath>../flowable-spring-boot/pom.xml</relativePath>
-        <version>6.8.1</version>
+        <version>6.8.2</version>
     </parent>
 
     <properties>
@@ -45,9 +45,12 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
-                    <excludeArtifactIds>
-                        spring-boot-configuration-processor
-                    </excludeArtifactIds>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.springframework.boot</groupId>
+                            <artifactId>spring-boot-configuration-processor</artifactId>
+                        </exclude>
+                    </excludes>
                 </configuration>
             </plugin>
         </plugins>
@@ -113,396 +116,91 @@
     </build>
 
     <profiles>
+        <!-- 
+            buildExecutableWar profile 已移除
+            原因：tomcat7-maven-plugin 不支持 Jakarta EE 和 Spring Boot 3
+            替代方案：使用 spring-boot-maven-plugin
+            运行命令：mvnw.cmd spring-boot:run -pl modules/flowable-app-rest
+            打包命令：mvnw.cmd clean package -pl modules/flowable-app-rest
+        -->
         <profile>
-            <id>buildExecutableWar</id>
+            <id>swagger</id>
+            <activation>
+                <activeByDefault>false</activeByDefault>
+            </activation>
             <build>
                 <plugins>
+                    <!-- 
+                        升级到支持 Jakarta EE 的 Swagger 插件
+                        注意：io.swagger.core.v3:swagger-maven-plugin-jakarta 的配置方式与旧版本不同
+                        旧版 com.github.kongchen:swagger-maven-plugin 已不再维护，不支持 jakarta.servlet
+                        OpenAPI 的详细信息（info、servers、security 等）需要通过代码注解来定义
+                     -->
                     <plugin>
-                        <groupId>org.apache.tomcat.maven</groupId>
-                        <artifactId>tomcat7-maven-plugin</artifactId>
-                        <version>2.2</version>
+                        <groupId>io.swagger.core.v3</groupId>
+                        <artifactId>swagger-maven-plugin-jakarta</artifactId>
+                        <version>2.2.27</version>
                         <configuration>
-                            <path>/</path>
+                            <!-- 输出格式：JSONANDYAML, JSON, YAML -->
+                            <outputFormat>JSONANDYAML</outputFormat>
+                            <!-- 生成的 OpenAPI 文件存放目录 -->
+                            <outputPath>${swagger.generated.directory}</outputPath>
+                            <!-- 输出文件名（不含扩展名） -->
+                            <outputFileName>flowable-openapi</outputFileName>
+                            <!-- 扫描的包路径 -->
+                            <resourcePackages>
+                                <resourcePackage>org.flowable.rest.service.api</resourcePackage>
+                                <resourcePackage>org.flowable.idm.rest.service.api</resourcePackage>
+                                <resourcePackage>org.flowable.dmn.rest.service.api</resourcePackage>
+                                <resourcePackage>org.flowable.eventregistry.rest.service.api</resourcePackage>
+                                <resourcePackage>org.flowable.form.rest.service.api</resourcePackage>
+                                <resourcePackage>org.flowable.content.rest.service.api</resourcePackage>
+                                <resourcePackage>org.flowable.app.rest.service.api</resourcePackage>
+                                <resourcePackage>org.flowable.cmmn.rest.service.api</resourcePackage>
+                                <resourcePackage>org.flowable.external.job.rest.service.api</resourcePackage>
+                            </resourcePackages>
+                            <!-- 美化输出 -->
+                            <prettyPrint>true</prettyPrint>
                         </configuration>
                         <executions>
                             <execution>
-                                <id>tomcat-run</id>
+                                <phase>compile</phase>
                                 <goals>
-                                    <goal>exec-war-only</goal>
+                                    <goal>resolve</goal>
                                 </goals>
-                                <phase>package</phase>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <!-- 
+                        可选：将生成的 OpenAPI 文件复制到静态资源目录
+                        如果需要保持与旧版本相同的输出位置，可以取消注释以下插件
+                    -->
+                    <!--
+                    <plugin>
+                        <artifactId>maven-resources-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>copy-openapi-specs</id>
+                                <phase>process-classes</phase>
+                                <goals>
+                                    <goal>copy-resources</goal>
+                                </goals>
                                 <configuration>
-                                    <path>/flowable-rest</path>
+                                    <outputDirectory>${basedir}/src/main/resources/static/docs/specfile</outputDirectory>
+                                    <resources>
+                                        <resource>
+                                            <directory>${swagger.generated.directory}</directory>
+                                            <includes>
+                                                <include>**/*.json</include>
+                                                <include>**/*.yaml</include>
+                                            </includes>
+                                        </resource>
+                                    </resources>
                                 </configuration>
                             </execution>
                         </executions>
                     </plugin>
-                </plugins>
-            </build>
-        </profile>
-        <profile>
-            <id>swagger</id>
-            <activation>
-                <activeByDefault>true</activeByDefault>
-            </activation>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>com.github.kongchen</groupId>
-                        <artifactId>swagger-maven-plugin</artifactId>
-                        <version>3.1.6</version>
-                        <configuration>
-                            <apiSources>
-                                <apiSource>
-                                    <springmvc>true</springmvc>
-                                    <locations>
-                                        <location>org.flowable.rest.service.api</location>
-                                    </locations>
-                                    <schemes>
-                                        <scheme>http</scheme>
-                                        <scheme>https</scheme>
-                                    </schemes>
-                                    <host>${swagger.host}</host>
-                                    <basePath>/flowable-rest/service</basePath>
-                                    <info>
-                                        <title>Flowable REST API</title>
-                                        <version>v1</version>
-                                        <contact>
-                                            <email></email>
-                                            <name>Flowable</name>
-                                            <url>http://www.flowable.org/</url>
-                                        </contact>
-                                        <license>
-                                            <url>http://www.apache.org/licenses/LICENSE-2.0.html</url>
-                                            <name>Apache 2.0</name>
-                                        </license>
-                                    </info>
-                                    <securityDefinitions>
-                                        <securityDefinition>
-                                            <name>basicAuth</name>
-                                            <type>basic</type>
-                                        </securityDefinition>
-                                    </securityDefinitions>
-                                    <descriptionFile>${basedir}/src/main/resources/swagger/info.txt</descriptionFile>
-                                    <outputFormats>json,yaml</outputFormats>
-                                    <swaggerFileName>flowable-swagger-process</swaggerFileName>
-                                    <swaggerDirectory>${basedir}/src/main/resources/static/docs/specfile/process</swaggerDirectory>
-                                </apiSource>
-                                <!-- ++++++++++ -->
-                                <!-- IDM -->
-                                <!-- ++++++++++ -->
-                                <apiSource>
-                                    <springmvc>true</springmvc>
-                                    <locations>
-                                        <location>org.flowable.idm.rest.service.api</location>
-                                    </locations>
-                                    <schemes>
-                                        <scheme>http</scheme>
-                                        <scheme>https</scheme>
-                                    </schemes>
-                                    <host>${swagger.host}</host>
-                                    <basePath>/flowable-rest/idm-api</basePath>
-                                    <info>
-                                        <title>Flowable IDM REST API</title>
-                                        <version>v1</version>
-                                        <contact>
-                                            <email></email>
-                                            <name>Flowable</name>
-                                            <url>http://www.flowable.org/</url>
-                                        </contact>
-                                        <license>
-                                            <url>http://www.apache.org/licenses/LICENSE-2.0.html</url>
-                                            <name>Apache 2.0</name>
-                                        </license>
-                                    </info>
-                                    <securityDefinitions>
-                                        <securityDefinition>
-                                            <name>basicAuth</name>
-                                            <type>basic</type>
-                                        </securityDefinition>
-                                    </securityDefinitions>
-                                    <descriptionFile>${basedir}/src/main/resources/swagger/info.txt</descriptionFile>
-                                    <outputFormats>json,yaml</outputFormats>
-                                    <swaggerFileName>flowable-swagger-idm</swaggerFileName>
-                                    <swaggerDirectory>${basedir}/src/main/resources/static/docs/specfile/idm</swaggerDirectory>
-                                </apiSource>
-                                <!-- ++++++++++ -->
-                                <!-- DMN -->
-                                <!-- ++++++++++ -->
-                                <apiSource>
-                                    <springmvc>true</springmvc>
-                                    <locations>
-                                        <location>org.flowable.dmn.rest.service.api</location>
-                                    </locations>
-                                    <schemes>
-                                        <scheme>http</scheme>
-                                        <scheme>https</scheme>
-                                    </schemes>
-                                    <host>${swagger.host}</host>
-                                    <basePath>/flowable-rest/dmn-api</basePath>
-                                    <info>
-                                        <title>Flowable DMN REST API</title>
-                                        <version>v1</version>
-                                        <contact>
-                                            <email></email>
-                                            <name>Flowable</name>
-                                            <url>http://www.flowable.org/</url>
-                                        </contact>
-                                        <license>
-                                            <url>http://www.apache.org/licenses/LICENSE-2.0.html</url>
-                                            <name>Apache 2.0</name>
-                                        </license>
-                                    </info>
-                                    <securityDefinitions>
-                                        <securityDefinition>
-                                            <name>basicAuth</name>
-                                            <type>basic</type>
-                                        </securityDefinition>
-                                    </securityDefinitions>
-                                    <descriptionFile>${basedir}/src/main/resources/swagger/info.txt</descriptionFile>
-                                    <outputFormats>json,yaml</outputFormats>
-                                    <swaggerFileName>flowable-swagger-decision</swaggerFileName>
-                                    <swaggerDirectory>${basedir}/src/main/resources/static/docs/specfile/dmn</swaggerDirectory>
-                                </apiSource>
-                                <!-- ++++++++++ -->
-                                <!-- EVENT REGISTRY -->
-                                <!-- ++++++++++ -->
-                                <apiSource>
-                                    <springmvc>true</springmvc>
-                                    <locations>
-                                        <location>org.flowable.eventregistry.rest.service.api</location>
-                                    </locations>
-                                    <schemes>
-                                        <scheme>http</scheme>
-                                        <scheme>https</scheme>
-                                    </schemes>
-                                    <host>${swagger.host}</host>
-                                    <basePath>/flowable-rest/event-registry-api</basePath>
-                                    <info>
-                                        <title>Flowable Event Registry REST API</title>
-                                        <version>v1</version>
-                                        <contact>
-                                            <email></email>
-                                            <name>Flowable</name>
-                                            <url>http://www.flowable.org/</url>
-                                        </contact>
-                                        <license>
-                                            <url>http://www.apache.org/licenses/LICENSE-2.0.html</url>
-                                            <name>Apache 2.0</name>
-                                        </license>
-                                    </info>
-                                    <securityDefinitions>
-                                        <securityDefinition>
-                                            <name>basicAuth</name>
-                                            <type>basic</type>
-                                        </securityDefinition>
-                                    </securityDefinitions>
-                                    <descriptionFile>${basedir}/src/main/resources/swagger/info.txt</descriptionFile>
-                                    <outputFormats>json,yaml</outputFormats>
-                                    <swaggerFileName>flowable-swagger-eventregistry</swaggerFileName>
-                                    <swaggerDirectory>${basedir}/src/main/resources/static/docs/specfile/eventregistry</swaggerDirectory>
-                                </apiSource>
-                                <!-- ++++++++++ -->
-                                <!-- FORM -->
-                                <!-- ++++++++++ -->
-                                <apiSource>
-                                    <springmvc>true</springmvc>
-                                    <locations>
-                                        <location>org.flowable.form.rest.service.api</location>
-                                    </locations>
-                                    <schemes>
-                                        <scheme>http</scheme>
-                                        <scheme>https</scheme>
-                                    </schemes>
-                                    <host>${swagger.host}</host>
-                                    <basePath>/flowable-rest/form-api</basePath>
-                                    <info>
-                                        <title>Flowable FORM REST API</title>
-                                        <version>v1</version>
-                                        <contact>
-                                            <email></email>
-                                            <name>Flowable</name>
-                                            <url>http://www.flowable.org/</url>
-                                        </contact>
-                                        <license>
-                                            <url>http://www.apache.org/licenses/LICENSE-2.0.html</url>
-                                            <name>Apache 2.0</name>
-                                        </license>
-                                    </info>
-                                    <securityDefinitions>
-                                        <securityDefinition>
-                                            <name>basicAuth</name>
-                                            <type>basic</type>
-                                        </securityDefinition>
-                                    </securityDefinitions>
-                                    <descriptionFile>${basedir}/src/main/resources/swagger/info.txt</descriptionFile>
-                                    <outputFormats>json,yaml</outputFormats>
-                                    <swaggerFileName>flowable-swagger-form</swaggerFileName>
-                                    <swaggerDirectory>${basedir}/src/main/resources/static/docs/specfile/form</swaggerDirectory>
-                                </apiSource>
-                                <!-- ++++++++++ -->
-                                <!-- CONTENT -->
-                                <!-- ++++++++++ -->
-                                <apiSource>
-                                    <springmvc>true</springmvc>
-                                    <locations>
-                                        <location>org.flowable.content.rest.service.api</location>
-                                    </locations>
-                                    <schemes>
-                                        <scheme>http</scheme>
-                                        <scheme>https</scheme>
-                                    </schemes>
-                                    <host>${swagger.host}</host>
-                                    <basePath>/flowable-rest/content-api</basePath>
-                                    <info>
-                                        <title>Flowable CONTENT REST API</title>
-                                        <version>v1</version>
-                                        <contact>
-                                            <email></email>
-                                            <name>Flowable</name>
-                                            <url>http://www.flowable.org/</url>
-                                        </contact>
-                                        <license>
-                                            <url>http://www.apache.org/licenses/LICENSE-2.0.html</url>
-                                            <name>Apache 2.0</name>
-                                        </license>
-                                    </info>
-                                    <securityDefinitions>
-                                        <securityDefinition>
-                                            <name>basicAuth</name>
-                                            <type>basic</type>
-                                        </securityDefinition>
-                                    </securityDefinitions>
-                                    <descriptionFile>${basedir}/src/main/resources/swagger/info.txt</descriptionFile>
-                                    <outputFormats>json,yaml</outputFormats>
-                                    <swaggerFileName>flowable-swagger-content</swaggerFileName>
-                                    <swaggerDirectory>${basedir}/src/main/resources/static/docs/specfile/content</swaggerDirectory>
-                                </apiSource>
-                                <!-- ++++++++++ -->
-                                <!-- APP -->
-                                <!-- ++++++++++ -->
-                                <apiSource>
-                                    <springmvc>true</springmvc>
-                                    <locations>
-                                        <location>org.flowable.app.rest.service.api</location>
-                                    </locations>
-                                    <schemes>
-                                        <scheme>http</scheme>
-                                        <scheme>https</scheme>
-                                    </schemes>
-                                    <host>${swagger.host}</host>
-                                    <basePath>/flowable-rest/app-api</basePath>
-                                    <info>
-                                        <title>Flowable APP REST API</title>
-                                        <version>v1</version>
-                                        <contact>
-                                            <email></email>
-                                            <name>Flowable</name>
-                                            <url>http://www.flowable.org/</url>
-                                        </contact>
-                                        <license>
-                                            <url>http://www.apache.org/licenses/LICENSE-2.0.html</url>
-                                            <name>Apache 2.0</name>
-                                        </license>
-                                    </info>
-                                    <securityDefinitions>
-                                        <securityDefinition>
-                                            <name>basicAuth</name>
-                                            <type>basic</type>
-                                        </securityDefinition>
-                                    </securityDefinitions>
-                                    <descriptionFile>${basedir}/src/main/resources/swagger/info.txt</descriptionFile>
-                                    <outputFormats>json,yaml</outputFormats>
-                                    <swaggerFileName>flowable-swagger-app</swaggerFileName>
-                                    <swaggerDirectory>${basedir}/src/main/resources/static/docs/specfile/app</swaggerDirectory>
-                                </apiSource>
-                                <!-- ++++++++++ -->
-                                <!-- CMMN -->
-                                <!-- ++++++++++ -->
-                                <apiSource>
-                                    <springmvc>true</springmvc>
-                                    <locations>
-                                        <location>org.flowable.cmmn.rest.service.api</location>
-                                    </locations>
-                                    <schemes>
-                                        <scheme>http</scheme>
-                                        <scheme>https</scheme>
-                                    </schemes>
-                                    <host>${swagger.host}</host>
-                                    <basePath>/flowable-rest/cmmn-api</basePath>
-                                    <info>
-                                        <title>Flowable CMMN REST API</title>
-                                        <version>v1</version>
-                                        <contact>
-                                            <email></email>
-                                            <name>Flowable</name>
-                                            <url>http://www.flowable.org/</url>
-                                        </contact>
-                                        <license>
-                                            <url>http://www.apache.org/licenses/LICENSE-2.0.html</url>
-                                            <name>Apache 2.0</name>
-                                        </license>
-                                    </info>
-                                    <securityDefinitions>
-                                        <securityDefinition>
-                                            <name>basicAuth</name>
-                                            <type>basic</type>
-                                        </securityDefinition>
-                                    </securityDefinitions>
-                                    <descriptionFile>${basedir}/src/main/resources/swagger/info.txt</descriptionFile>
-                                    <outputFormats>json,yaml</outputFormats>
-                                    <swaggerFileName>flowable-swagger-cmmn</swaggerFileName>
-                                    <swaggerDirectory>${basedir}/src/main/resources/static/docs/specfile/cmmn</swaggerDirectory>
-                                </apiSource>
-                                <!-- ++++++++++ -->
-                                <!-- External Worker Job -->
-                                <!-- ++++++++++ -->
-                                <apiSource>
-                                    <springmvc>true</springmvc>
-                                    <locations>
-                                        <location>org.flowable.external.job.rest.service.api</location>
-                                    </locations>
-                                    <schemes>
-                                        <scheme>http</scheme>
-                                        <scheme>https</scheme>
-                                    </schemes>
-                                    <host>${swagger.host}</host>
-                                    <basePath>/flowable-rest/external-job-api</basePath>
-                                    <info>
-                                        <title>Flowable External Worker Job REST API</title>
-                                        <version>v1</version>
-                                        <contact>
-                                            <email></email>
-                                            <name>Flowable</name>
-                                            <url>http://www.flowable.org/</url>
-                                        </contact>
-                                        <license>
-                                            <url>http://www.apache.org/licenses/LICENSE-2.0.html</url>
-                                            <name>Apache 2.0</name>
-                                        </license>
-                                    </info>
-                                    <securityDefinitions>
-                                        <securityDefinition>
-                                            <name>basicAuth</name>
-                                            <type>basic</type>
-                                        </securityDefinition>
-                                    </securityDefinitions>
-                                    <descriptionFile>${basedir}/src/main/resources/swagger/info.txt</descriptionFile>
-                                    <outputFormats>json,yaml</outputFormats>
-                                    <swaggerFileName>flowable-swagger-external-worker</swaggerFileName>
-                                    <swaggerDirectory>${basedir}/src/main/resources/static/docs/specfile/external-worker</swaggerDirectory>
-                                </apiSource>
-                            </apiSources>
-                        </configuration>
-                        <executions>
-                            <execution>
-                                <phase>generate-resources</phase>
-                                <goals>
-                                    <goal>generate</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                    </plugin>
+                    -->
                 </plugins>
             </build>
         </profile>
@@ -517,23 +215,11 @@
                     <artifactId>h2</artifactId>
                 </dependency>
             </dependencies>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.apache.tomcat.maven</groupId>
-                        <artifactId>tomcat7-maven-plugin</artifactId>
-                        <version>2.2</version>
-                        <configuration>
-                            <path>/flowable-rest</path>
-                            <port>8080</port>
-                            <protocol>org.apache.coyote.http11.Http11NioProtocol</protocol>
-                            <systemProperties>
-                                <com.sun.management.jmxremote.port>4000</com.sun.management.jmxremote.port>
-                            </systemProperties>
-                        </configuration>
-                    </plugin>
-                </plugins>
-            </build>
+            <!-- 
+                tomcat7-maven-plugin 已移除（不支持 Jakarta EE）
+                使用 Spring Boot 运行应用：
+                mvnw.cmd spring-boot:run -pl modules/flowable-app-rest -Ph2mem
+            -->
         </profile>
         <profile>
             <id>postgresql</id>
@@ -544,27 +230,9 @@
                     <scope>runtime</scope>
                 </dependency>
             </dependencies>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.apache.tomcat.maven</groupId>
-                        <artifactId>tomcat7-maven-plugin</artifactId>
-                        <version>2.2</version>
-                        <configuration>
-                            <path>/flowable-rest</path>
-                            <port>8080</port>
-                            <protocol>org.apache.coyote.http11.Http11NioProtocol</protocol>
-                            <systemProperties>
-                                <spring.datasource.driver-class-name>org.postgresql.Driver</spring.datasource.driver-class-name>
-                                <spring.datasource.url>jdbc:postgresql://localhost:5432/flowable</spring.datasource.url>
-                                <spring.datasource.username>flowable</spring.datasource.username>
-                                <spring.datasource.password>flowable</spring.datasource.password>
-                                <com.sun.management.jmxremote.port>4000</com.sun.management.jmxremote.port>
-                            </systemProperties>
-                        </configuration>
-                    </plugin>
-                </plugins>
-            </build>
+            <!-- 
+                tomcat7-maven-plugin 已移除（不支持 Jakarta EE）
+            -->
         </profile>
         <profile>
             <id>mysql</id>
@@ -810,8 +478,8 @@
             <artifactId>groovy-jsr223</artifactId>
         </dependency>
         <dependency>
-            <groupId>javax.xml.bind</groupId> <!-- Needed for swagger doc generation -->
-            <artifactId>jaxb-api</artifactId>
+            <groupId>jakarta.xml.bind</groupId> <!-- Needed for swagger doc generation -->
+            <artifactId>jakarta.xml.bind-api</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

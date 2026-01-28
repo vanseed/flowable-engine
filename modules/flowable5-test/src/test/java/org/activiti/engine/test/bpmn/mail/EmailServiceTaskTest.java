@@ -1,9 +1,9 @@
 /* Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -16,23 +16,25 @@ package org.activiti.engine.test.bpmn.mail;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
-import javax.activation.DataHandler;
-import javax.mail.MessagingException;
-import javax.mail.internet.MimeMessage;
-import javax.mail.internet.MimeMultipart;
+import jakarta.activation.DataHandler;
+import jakarta.mail.Address;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeMultipart;
 
 import org.activiti.engine.impl.util.CollectionUtil;
 import org.flowable.common.engine.api.FlowableException;
 import org.flowable.common.engine.impl.history.HistoryLevel;
 import org.flowable.engine.repository.DeploymentProperties;
 import org.flowable.engine.test.Deployment;
-import org.subethamail.wiser.WiserMessage;
 
 /**
  * @author Joram Barrez
@@ -44,10 +46,10 @@ public class EmailServiceTaskTest extends EmailTestCase {
     public void testSimpleTextMail() throws Exception {
         String procId = runtimeService.startProcessInstanceByKey("simpleTextOnly").getId();
 
-        List<WiserMessage> messages = wiser.getMessages();
-        assertEquals(1, messages.size());
+        MimeMessage[] messages = greenMail.getReceivedMessages();
+        assertEquals(1, messages.length);
 
-        WiserMessage message = messages.get(0);
+        MimeMessage message = messages[0];
         assertEmailSend(message, false, "Hello Kermit!", "This a text only e-mail.", "flowable@localhost",
                 Collections.singletonList("kermit@activiti.org"), null);
         assertProcessEnded(procId);
@@ -63,10 +65,10 @@ public class EmailServiceTaskTest extends EmailTestCase {
                 .deploy();
         String procId = runtimeService.startProcessInstanceByKeyAndTenantId("simpleTextOnly", tenantId).getId();
 
-        List<WiserMessage> messages = wiser.getMessages();
-        assertEquals(1, messages.size());
+        MimeMessage[] messages = greenMail.getReceivedMessages();
+        assertEquals(1, messages.length);
 
-        WiserMessage message = messages.get(0);
+        MimeMessage message = messages[0];
         assertEmailSend(message, false, "Hello Kermit!", "This a text only e-mail.", "activiti@myTenant.com",
                 Collections.singletonList("kermit@activiti.org"), null);
         assertProcessEnded(procId);
@@ -83,10 +85,10 @@ public class EmailServiceTaskTest extends EmailTestCase {
                 .deploy();
         String procId = runtimeService.startProcessInstanceByKeyAndTenantId("simpleTextOnly", tenantId).getId();
 
-        List<WiserMessage> messages = wiser.getMessages();
-        assertEquals(1, messages.size());
+        MimeMessage[] messages = greenMail.getReceivedMessages();
+        assertEquals(1, messages.length);
 
-        WiserMessage message = messages.get(0);
+        MimeMessage message = messages[0];
         assertEmailSend(message, false, "Hello Kermit!", "This a text only e-mail.", "flowable@localhost",
                 Collections.singletonList("kermit@activiti.org"), null);
         assertProcessEnded(procId);
@@ -95,23 +97,25 @@ public class EmailServiceTaskTest extends EmailTestCase {
     }
 
     @Deployment
-    public void testSimpleTextMailMultipleRecipients() {
+    public void testSimpleTextMailMultipleRecipients() throws MessagingException {
         runtimeService.startProcessInstanceByKey("simpleTextOnlyMultipleRecipients");
 
-        // 3 recipients == 3 emails in wiser with different receivers
-        List<WiserMessage> messages = wiser.getMessages();
-        assertEquals(3, messages.size());
+        // 3 recipients == 3 emails in greenMail (one copy per envelope recipient)
+        // Each copy has the same TO header containing all 3 recipients
+        MimeMessage[] messages = greenMail.getReceivedMessages();
+        assertEquals(3, messages.length);
 
-        // sort recipients for easy assertion
-        List<String> recipients = new ArrayList<String>();
-        for (WiserMessage message : messages) {
-            recipients.add(message.getEnvelopeReceiver());
+        // Verify that each message has all 3 recipients in the TO header
+        for (MimeMessage message : messages) {
+            Address[] toAddresses = message.getRecipients(MimeMessage.RecipientType.TO);
+            assertEquals(3, toAddresses.length);
+            List<String> recipients = Arrays.stream(toAddresses)
+                    .map(addr -> ((InternetAddress) addr).getAddress())
+                    .collect(Collectors.toList());
+            assertTrue(recipients.contains("fozzie@activiti.org"));
+            assertTrue(recipients.contains("kermit@activiti.org"));
+            assertTrue(recipients.contains("mispiggy@activiti.org"));
         }
-        Collections.sort(recipients);
-
-        assertEquals("fozzie@activiti.org", recipients.get(0));
-        assertEquals("kermit@activiti.org", recipients.get(1));
-        assertEquals("mispiggy@activiti.org", recipients.get(2));
     }
 
     @Deployment
@@ -130,10 +134,10 @@ public class EmailServiceTaskTest extends EmailTestCase {
 
         runtimeService.startProcessInstanceByKey("textMailExpressions", vars);
 
-        List<WiserMessage> messages = wiser.getMessages();
-        assertEquals(1, messages.size());
+        MimeMessage[] messages = greenMail.getReceivedMessages();
+        assertEquals(1, messages.length);
 
-        WiserMessage message = messages.get(0);
+        MimeMessage message = messages[0];
         assertEmailSend(message, false, subject, "Hello " + recipientName + ", this is an e-mail",
                 sender, Collections.singletonList(recipient), null);
     }
@@ -142,22 +146,22 @@ public class EmailServiceTaskTest extends EmailTestCase {
     public void testCcAndBcc() throws Exception {
         runtimeService.startProcessInstanceByKey("ccAndBcc");
 
-        List<WiserMessage> messages = wiser.getMessages();
-        assertEmailSend(messages.get(0), false, "Hello world", "This is the content", "flowable@localhost",
+        MimeMessage[] messages = greenMail.getReceivedMessages();
+        assertEmailSend(messages[0], false, "Hello world", "This is the content", "flowable@localhost",
                 Collections.singletonList("kermit@activiti.org"), Collections.singletonList("fozzie@activiti.org"));
 
         // Bcc is not stored in the header (obviously)
         // so the only way to verify the bcc, is that there are three messages send.
-        assertEquals(3, messages.size());
+        assertEquals(3, messages.length);
     }
 
     @Deployment
     public void testHtmlMail() throws Exception {
         runtimeService.startProcessInstanceByKey("htmlMail", CollectionUtil.singletonMap("gender", "male"));
 
-        List<WiserMessage> messages = wiser.getMessages();
-        assertEquals(1, messages.size());
-        assertEmailSend(messages.get(0), true, "Test", "Mr. <b>Kermit</b>", "flowable@localhost", Collections.singletonList("kermit@activiti.org"), null);
+        MimeMessage[] messages = greenMail.getReceivedMessages();
+        assertEquals(1, messages.length);
+        assertEmailSend(messages[0], true, "Test", "Mr. <b>Kermit</b>", "flowable@localhost", Collections.singletonList("kermit@activiti.org"), null);
     }
 
     @Deployment
@@ -167,9 +171,9 @@ public class EmailServiceTaskTest extends EmailTestCase {
         vars.put("html", "<![CDATA[<html><body>Hello ${gender == 'male' ? 'Mr' : 'Ms' }. <b>Kermit</b><body></html>]]");
         runtimeService.startProcessInstanceByKey("variableTemplatedMail", vars);
 
-        List<WiserMessage> messages = wiser.getMessages();
-        assertEquals(1, messages.size());
-        assertEmailSend(messages.get(0), true, "Test", "Mr. <b>Kermit</b>", "flowable@localhost", Collections.singletonList("kermit@activiti.org"), null);
+        MimeMessage[] messages = greenMail.getReceivedMessages();
+        assertEquals(1, messages.length);
+        assertEmailSend(messages[0], true, "Test", "Mr. <b>Kermit</b>", "flowable@localhost", Collections.singletonList("kermit@activiti.org"), null);
     }
 
     @Deployment
@@ -178,10 +182,10 @@ public class EmailServiceTaskTest extends EmailTestCase {
         vars.put("attachmentsBean", new AttachmentsBean());
         runtimeService.startProcessInstanceByKey("textMailWithFileAttachment", vars);
 
-        List<WiserMessage> messages = wiser.getMessages();
-        assertEquals(1, messages.size());
-        WiserMessage message = messages.get(0);
-        MimeMultipart mm = (MimeMultipart) message.getMimeMessage().getContent();
+        MimeMessage[] messages = greenMail.getReceivedMessages();
+        assertEquals(1, messages.length);
+        MimeMessage message = messages[0];
+        MimeMultipart mm = (MimeMultipart) message.getContent();
         assertEquals(2, mm.getCount());
         String attachmentFileName = mm.getBodyPart(1).getDataHandler().getName();
         assertEquals(new AttachmentsBean().getFile().getName(), attachmentFileName);
@@ -193,10 +197,10 @@ public class EmailServiceTaskTest extends EmailTestCase {
         vars.put("attachmentsBean", new AttachmentsBean());
         runtimeService.startProcessInstanceByKey("textMailWithFileAttachments", vars);
 
-        List<WiserMessage> messages = wiser.getMessages();
-        assertEquals(1, messages.size());
-        WiserMessage message = messages.get(0);
-        MimeMultipart mm = (MimeMultipart) message.getMimeMessage().getContent();
+        MimeMessage[] messages = greenMail.getReceivedMessages();
+        assertEquals(1, messages.length);
+        MimeMessage message = messages[0];
+        MimeMultipart mm = (MimeMultipart) message.getContent();
         File[] files = new AttachmentsBean().getFiles();
         assertEquals(1 + files.length, mm.getCount());
         for (int i = 0; i < files.length; i++) {
@@ -211,10 +215,10 @@ public class EmailServiceTaskTest extends EmailTestCase {
         vars.put("attachmentsBean", new AttachmentsBean());
         runtimeService.startProcessInstanceByKey("textMailWithFileAttachmentsByPath", vars);
 
-        List<WiserMessage> messages = wiser.getMessages();
-        assertEquals(1, messages.size());
-        WiserMessage message = messages.get(0);
-        MimeMultipart mm = (MimeMultipart) message.getMimeMessage().getContent();
+        MimeMessage[] messages = greenMail.getReceivedMessages();
+        assertEquals(1, messages.length);
+        MimeMessage message = messages[0];
+        MimeMultipart mm = (MimeMultipart) message.getContent();
         File[] files = new AttachmentsBean().getFiles();
         assertEquals(1 + files.length, mm.getCount());
         for (int i = 0; i < files.length; i++) {
@@ -233,10 +237,10 @@ public class EmailServiceTaskTest extends EmailTestCase {
         vars.put("fileName", fileName);
         runtimeService.startProcessInstanceByKey("textMailWithDataSourceAttachment", vars);
 
-        List<WiserMessage> messages = wiser.getMessages();
-        assertEquals(1, messages.size());
-        WiserMessage message = messages.get(0);
-        MimeMultipart mm = (MimeMultipart) message.getMimeMessage().getContent();
+        MimeMessage[] messages = greenMail.getReceivedMessages();
+        assertEquals(1, messages.length);
+        MimeMessage message = messages[0];
+        MimeMultipart mm = (MimeMultipart) message.getContent();
         assertEquals(2, mm.getCount());
         String attachmentFileName = mm.getBodyPart(1).getDataHandler().getName();
         assertEquals(fileName, attachmentFileName);
@@ -248,10 +252,10 @@ public class EmailServiceTaskTest extends EmailTestCase {
         vars.put("attachmentsBean", new AttachmentsBean());
         runtimeService.startProcessInstanceByKey("textMailWithNotExistingFileAttachment", vars);
 
-        List<WiserMessage> messages = wiser.getMessages();
-        assertEquals(1, messages.size());
-        WiserMessage message = messages.get(0);
-        assertFalse(message.getMimeMessage().getContent() instanceof MimeMultipart);
+        MimeMessage[] messages = greenMail.getReceivedMessages();
+        assertEquals(1, messages.length);
+        MimeMessage message = messages[0];
+        assertFalse(message.getContent() instanceof MimeMultipart);
     }
 
     @Deployment
@@ -261,10 +265,10 @@ public class EmailServiceTaskTest extends EmailTestCase {
         vars.put("gender", "male");
         runtimeService.startProcessInstanceByKey("htmlMailWithFileAttachment", vars);
 
-        List<WiserMessage> messages = wiser.getMessages();
-        assertEquals(1, messages.size());
-        WiserMessage message = messages.get(0);
-        MimeMultipart mm = (MimeMultipart) message.getMimeMessage().getContent();
+        MimeMessage[] messages = greenMail.getReceivedMessages();
+        assertEquals(1, messages.length);
+        MimeMessage message = messages[0];
+        MimeMultipart mm = (MimeMultipart) message.getContent();
         assertEquals(2, mm.getCount());
         String attachmentFileName = mm.getBodyPart(1).getDataHandler().getName();
         assertEquals(new AttachmentsBean().getFile().getName(), attachmentFileName);
@@ -300,10 +304,9 @@ public class EmailServiceTaskTest extends EmailTestCase {
 
     // Helper
 
-    public static void assertEmailSend(WiserMessage emailMessage, boolean htmlMail, String subject, String message,
+    public static void assertEmailSend(MimeMessage mimeMessage, boolean htmlMail, String subject, String message,
             String from, List<String> to, List<String> cc) throws IOException {
         try {
-            MimeMessage mimeMessage = emailMessage.getMimeMessage();
             if (htmlMail) {
                 assertTrue(mimeMessage.getContentType().contains("multipart/mixed"));
             } else {

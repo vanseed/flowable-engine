@@ -15,17 +15,21 @@ package org.flowable.ui.idm.conf;
 import org.flowable.idm.api.IdmIdentityService;
 import org.flowable.ui.common.properties.FlowableRestAppProperties;
 import org.flowable.ui.common.security.ApiHttpSecurityCustomizer;
+import org.flowable.ui.common.security.DefaultApiHttpSecurityCustomizer;
 import org.flowable.ui.common.security.DefaultPrivileges;
 import org.flowable.ui.common.security.SecurityConstants;
 import org.flowable.ui.idm.properties.FlowableIdmAppProperties;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 /**
  * Based on http://docs.spring.io/spring-security/site/docs/3.2.x/reference/htmlsingle/#multiple-httpsecurity
@@ -35,7 +39,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
  * @author Filip Hrisafov
  */
 @Configuration(proxyBeanMethods = false)
-@EnableGlobalMethodSecurity(prePostEnabled = true, jsr250Enabled = true)
+@EnableMethodSecurity(prePostEnabled = true, jsr250Enabled = true)
 public class IdmSecurityConfiguration {
 
     //
@@ -44,10 +48,10 @@ public class IdmSecurityConfiguration {
 
     @Autowired
     protected IdmIdentityService identityService;
-    
+
     @Autowired
     protected FlowableIdmAppProperties idmAppProperties;
-    
+
     @Bean
     public org.flowable.ui.idm.security.UserDetailsService userDetailsService() {
         org.flowable.ui.idm.security.UserDetailsService userDetailsService = new org.flowable.ui.idm.security.UserDetailsService();
@@ -59,47 +63,35 @@ public class IdmSecurityConfiguration {
     // BASIC AUTH
     //
 
-    @Configuration
+    @Bean
     @Order(SecurityConstants.IDM_API_SECURITY_ORDER)
-    public static class IdmApiWebSecurityConfigurationAdapter extends WebSecurityConfigurerAdapter {
+    public SecurityFilterChain idmApiSecurityFilterChain(
+            HttpSecurity http,
+            FlowableRestAppProperties restAppProperties,
+            FlowableIdmAppProperties idmAppProperties,
+            ObjectProvider<ApiHttpSecurityCustomizer> apiHttpSecurityCustomizerProvider) throws Exception {
 
-        protected final FlowableRestAppProperties restAppProperties;
-        protected final FlowableIdmAppProperties idmAppProperties;
-        protected final ApiHttpSecurityCustomizer apiHttpSecurityCustomizer;
+        http
+                .securityMatcher(new AntPathRequestMatcher("/api/idm/**"))
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .csrf(AbstractHttpConfigurer::disable);
 
-        public IdmApiWebSecurityConfigurationAdapter(FlowableRestAppProperties restAppProperties,
-                FlowableIdmAppProperties idmAppProperties, ApiHttpSecurityCustomizer apiHttpSecurityCustomizer) {
-            this.restAppProperties = restAppProperties;
-            this.idmAppProperties = idmAppProperties;
-            this.apiHttpSecurityCustomizer = apiHttpSecurityCustomizer;
-        }
+        if (idmAppProperties.isRestEnabled()) {
 
-        @Override
-        protected void configure(HttpSecurity http) throws Exception {
-
-            http
-                    .sessionManagement()
-                    .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                    .and()
-                    .csrf()
-                    .disable();
-
-            if (idmAppProperties.isRestEnabled()) {
-
-                if (restAppProperties.isVerifyRestApiPrivilege()) {
-                    http.antMatcher("/api/idm/**").authorizeRequests().antMatchers("/api/idm/**").hasAuthority(DefaultPrivileges.ACCESS_REST_API);
-                } else {
-                    http.antMatcher("/api/idm/**").authorizeRequests().antMatchers("/api/idm/**").authenticated();
-                    
-                }
-
-                apiHttpSecurityCustomizer.customize(http);
-                
+            if (restAppProperties.isVerifyRestApiPrivilege()) {
+                http.authorizeHttpRequests(auth -> auth.anyRequest().hasAuthority(DefaultPrivileges.ACCESS_REST_API));
             } else {
-                http.antMatcher("/api/idm/**").authorizeRequests().antMatchers("/api/idm/**").denyAll();
-                
+                http.authorizeHttpRequests(auth -> auth.anyRequest().authenticated());
             }
-            
+
+            ApiHttpSecurityCustomizer apiHttpSecurityCustomizer = apiHttpSecurityCustomizerProvider
+                    .getIfAvailable(DefaultApiHttpSecurityCustomizer::new);
+            apiHttpSecurityCustomizer.customize(http);
+
+        } else {
+            http.authorizeHttpRequests(auth -> auth.anyRequest().denyAll());
         }
+
+        return http.build();
     }
 }

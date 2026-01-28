@@ -83,7 +83,9 @@ public class RuntimeTest extends AbstractFlowableDmnTest {
     @DmnDeployment(resources = "org/flowable/dmn/engine/test/deployment/dates_3.dmn")
     public void dynamicDatesSubtract() {
         DateTimeFormatter dateTimeFormatter = DateTimeFormat.forPattern("yyyy-MM-dd");
-        LocalDate localDate = dateTimeFormatter.parseLocalDate("2015-09-18");
+        // Use a date that is greater than fn_subtractDate(fn_now(), 10, 2, 3)
+        // which subtracts 10 years, 2 months and 3 days from the current date
+        LocalDate localDate = dateTimeFormatter.parseLocalDate("2020-01-01");
 
         Map<String, Object> result = ruleService.createExecuteDecisionBuilder()
                 .decisionKey("decision")
@@ -289,7 +291,9 @@ public class RuntimeTest extends AbstractFlowableDmnTest {
     @DmnDeployment(resources = "org/flowable/dmn/engine/test/deployment/reservered_word.dmn")
     public void reservedWord() {
         DateTimeFormatter dateTimeFormatter = DateTimeFormat.forPattern("yyyy-MM-dd");
-        LocalDate localDate = dateTimeFormatter.parseLocalDate("2015-09-18");
+        // Use a date that is greater than fn_subtractDate(fn_now(), 10, 2, 3)
+        // which subtracts 10 years, 2 months and 3 days from the current date
+        LocalDate localDate = dateTimeFormatter.parseLocalDate("2020-01-01");
 
         Map<String, Object> result = ruleService.createExecuteDecisionBuilder()
                 .decisionKey("decision")

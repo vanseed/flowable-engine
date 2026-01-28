@@ -14,9 +14,9 @@ package org.flowable.camel.cdi;
 
 import java.util.Set;
 
-import javax.enterprise.context.spi.CreationalContext;
-import javax.enterprise.inject.spi.Bean;
-import javax.enterprise.inject.spi.BeanManager;
+import jakarta.enterprise.context.spi.CreationalContext;
+import jakarta.enterprise.inject.spi.Bean;
+import jakarta.enterprise.inject.spi.BeanManager;
 
 import org.apache.camel.CamelContext;
 import org.apache.commons.lang3.StringUtils;
@@ -35,9 +35,9 @@ import org.flowable.engine.delegate.DelegateExecution;
  * <p>Creating a named context can be done by registering a class like this with CDI:</p>
  * <pre>
  * {@code  
- * 	import javax.enterprise.context.ApplicationScoped;
- *	import javax.enterprise.inject.Produces;
- *	import javax.inject.Named;
+ * 	import jakarta.enterprise.context.ApplicationScoped;
+ *	import jakarta.enterprise.inject.Produces;
+ *	import jakarta.inject.Named;
  *	
  *	import org.apache.camel.CamelContext;
  *	import org.apache.camel.support.DefaultCamelContext;

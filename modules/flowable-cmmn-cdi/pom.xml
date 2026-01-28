@@ -10,8 +10,8 @@
 	<parent>
 		<groupId>org.flowable</groupId>
 		<artifactId>flowable-root</artifactId>
-		<relativePath>../..</relativePath>
-		<version>6.8.1</version>
+		<relativePath>../../pom.xml</relativePath>
+		<version>6.8.2</version>
 	</parent>
 
 	<dependencies>
@@ -20,17 +20,14 @@
 			<artifactId>flowable-cmmn-engine</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>org.jboss.spec</groupId>
-			<artifactId>jboss-javaee-6.0</artifactId>
-			<version>2.0.0.Final</version>
-			<type>pom</type>
+			<groupId>jakarta.enterprise</groupId>
+			<artifactId>jakarta.enterprise.cdi-api</artifactId>
 			<scope>provided</scope>
-			<exclusions>
-				<exclusion>
-					<artifactId>xalan</artifactId>
-					<groupId>org.apache.xalan</groupId>
-				</exclusion>
-			</exclusions>
+		</dependency>
+		<dependency>
+			<groupId>jakarta.inject</groupId>
+			<artifactId>jakarta.inject-api</artifactId>
+			<scope>provided</scope>
 		</dependency>
 	</dependencies>
 </project>

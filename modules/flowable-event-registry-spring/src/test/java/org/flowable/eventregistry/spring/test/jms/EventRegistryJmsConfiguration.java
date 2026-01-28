@@ -14,9 +14,13 @@ package org.flowable.eventregistry.spring.test.jms;
 
 import java.time.Duration;
 
-import javax.jms.ConnectionFactory;
+import jakarta.jms.ConnectionFactory;
 
-import org.apache.activemq.ActiveMQConnectionFactory;
+import org.apache.activemq.artemis.api.core.SimpleString;
+import org.apache.activemq.artemis.core.config.impl.ConfigurationImpl;
+import org.apache.activemq.artemis.core.server.embedded.EmbeddedActiveMQ;
+import org.apache.activemq.artemis.core.settings.impl.AddressSettings;
+import org.apache.activemq.artemis.jms.client.ActiveMQConnectionFactory;
 import org.flowable.eventregistry.spring.jms.JmsChannelModelProcessor;
 import org.flowable.eventregistry.spring.test.config.EventRegistryEngineTestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -39,6 +43,25 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @EnableJms
 public class EventRegistryJmsConfiguration {
 
+    @Bean(initMethod = "start", destroyMethod = "stop")
+    public EmbeddedActiveMQ embeddedActiveMQ() throws Exception {
+        ConfigurationImpl config = new ConfigurationImpl();
+        config.addAcceptorConfiguration("in-vm", "vm://0");
+        config.setSecurityEnabled(false);
+        config.setPersistenceEnabled(false);
+
+        // Configure dead letter address for all queues
+        AddressSettings addressSettings = new AddressSettings();
+        addressSettings.setDeadLetterAddress(new SimpleString("ActiveMQ.DLQ"));
+        addressSettings.setAutoCreateDeadLetterResources(true);
+        addressSettings.setMaxDeliveryAttempts(3);
+        config.addAddressSetting("#", addressSettings);
+
+        EmbeddedActiveMQ server = new EmbeddedActiveMQ();
+        server.setConfiguration(config);
+        return server;
+    }
+
     @Bean
     public DefaultJmsListenerContainerFactory jmsListenerContainerFactory(ConnectionFactory connectionFactory) {
         DefaultJmsListenerContainerFactory factory = new DefaultJmsListenerContainerFactory();
@@ -52,7 +75,7 @@ public class EventRegistryJmsConfiguration {
 
         return factory;
     }
-    
+
     @Bean
     public ObjectMapper objectMapper() {
         return new ObjectMapper();
@@ -68,14 +91,11 @@ public class EventRegistryJmsConfiguration {
     }
 
     @Bean
-    public CachingConnectionFactory cachingJmsConnectionFactory() {
-        // configuration properties are Spring Boot defaults
-        ActiveMQConnectionFactory activeMQConnectionFactory = new ActiveMQConnectionFactory("vm://localhost?broker.persistent=false");
-        activeMQConnectionFactory.setCloseTimeout((int) Duration.ofSeconds(15).toMillis());
-        activeMQConnectionFactory.setNonBlockingRedelivery(false);
-        activeMQConnectionFactory.setSendTimeout(0); // wait forever
+    public CachingConnectionFactory cachingJmsConnectionFactory(EmbeddedActiveMQ embeddedActiveMQ) {
+        // Use Artemis in-vm connector
+        ActiveMQConnectionFactory connectionFactory = new ActiveMQConnectionFactory("vm://0");
 
-        CachingConnectionFactory cachingConnectionFactory = new CachingConnectionFactory(activeMQConnectionFactory);
+        CachingConnectionFactory cachingConnectionFactory = new CachingConnectionFactory(connectionFactory);
         cachingConnectionFactory.setCacheConsumers(false);
         cachingConnectionFactory.setCacheProducers(true);
         cachingConnectionFactory.setSessionCacheSize(1);
@@ -84,9 +104,9 @@ public class EventRegistryJmsConfiguration {
     }
 
     @Bean
-    public JmsChannelModelProcessor jmsChannelDefinitionProcessor(JmsListenerEndpointRegistry endpointRegistry, 
+    public JmsChannelModelProcessor jmsChannelDefinitionProcessor(JmsListenerEndpointRegistry endpointRegistry,
             JmsOperations jmsOperations, ObjectMapper objectMapper) {
-        
+
         JmsChannelModelProcessor jmsChannelDeployer = new JmsChannelModelProcessor(objectMapper);
         jmsChannelDeployer.setEndpointRegistry(endpointRegistry);
         jmsChannelDeployer.setJmsOperations(jmsOperations);
