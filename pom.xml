@@ -8,7 +8,7 @@
 	<artifactId>flowable-root</artifactId>
 
 	<packaging>pom</packaging>
-	<version>6.8.2</version>
+	<version>6.9.0</version>
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<distributionManagementSnapshotsUrl>https://oss.sonatype.org/content/repositories/snapshots/</distributionManagementSnapshotsUrl>
@@ -60,7 +60,7 @@
 
 		<!-- OSGi bundles properties -->
 		<flowable.artifact />
-		<flowable.osgi.version.clean>6.8.2</flowable.osgi.version.clean>
+		<flowable.osgi.version.clean>6.9.0</flowable.osgi.version.clean>
 		<flowable.osgi.export.service />
 		<flowable.osgi.import.service />
 		<flowable.osgi.import.flowable.version>version="[$(version;==;${flowable.osgi.version.clean}),$(version;=+;${flowable.osgi.version.clean}))"</flowable.osgi.import.flowable.version>

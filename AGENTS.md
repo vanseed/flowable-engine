@@ -6,7 +6,7 @@
 
 Flowable 是一个企业级 BPM (业务流程管理) 平台，用 Java 编写，支持 BPMN 2.0、CMMN (案例管理)、DMN (决策管理) 等标准。
 
-- **版本**: 6.8.2
+- **版本**: 6.9.0
 - **许可证**: Apache v2.0  
 - **Java 版本**: JDK 17 (pom.xml 中指定)
 - **框架**: Spring Framework 6.2.1, Spring Boot 3.4.1
